@@ -16,7 +16,6 @@
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -37,29 +36,6 @@
       -moz-appearance: textfield;
     }
   </style>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            court: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              800: '#065f46',
-              900: '#064e3b',
-            },
-            ball: {
-              400: '#facc15',
-              500: '#eab308',
-            }
-          }
-        }
-      }
-    };
-  </script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500/30">
 
@@ -80,7 +56,7 @@
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">DinkSync</h1>
           <div class="flex items-center gap-2 text-[11px] text-slate-400">
             <span id="sync-status-dot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="sync-status-text" class="truncate">Local Mode</span>
+            <span id="sync-status-text" class="truncate">Connecting...</span>
             <span id="active-session-badge" class="hidden px-1.5 py-0.5 rounded bg-slate-800 text-emerald-400 font-mono text-[10px]"></span>
           </div>
         </div>
@@ -103,14 +79,14 @@
 
     <!-- Navigation Tabs -->
     <nav class="max-w-4xl mx-auto px-2 sm:px-4 flex gap-1 overflow-x-auto pb-2" role="tablist">
-      <button data-tab="setup" class="tab-btn flex-1 min-w-[78px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center whitespace-nowrap">
-        ⚙️ Setup
-      </button>
       <button data-tab="schedule" class="tab-btn flex-1 min-w-[96px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center whitespace-nowrap">
         🏓 Scores
       </button>
       <button data-tab="leaderboard" class="tab-btn flex-1 min-w-[96px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center whitespace-nowrap">
         🏆 Standings
+      </button>
+      <button data-tab="setup" class="tab-btn flex-1 min-w-[78px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center whitespace-nowrap">
+        ⚙️ Setup
       </button>
       <button data-tab="cloud" class="tab-btn flex-1 min-w-[82px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center whitespace-nowrap">
         ☁️ Sync
@@ -121,95 +97,11 @@
   <!-- Main Content -->
   <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 pb-20">
 
-    <!-- ==================== TAB 1: SETUP ==================== -->
-    <section id="tab-setup" class="space-y-5">
-      <!-- Session Config Card -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Session Setup</h2>
-            <p class="text-xs text-slate-400">Configure courts, rounds, and the shared code for scorekeepers.</p>
-          </div>
-          <span id="save-indicator" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">Saved locally</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="input-session-name" class="block text-xs font-semibold text-slate-300 mb-1">Session Name</label>
-            <input id="input-session-name" type="text" placeholder="e.g., Sunday Pickleball Crew" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div>
-            <label for="input-access-code" class="block text-xs font-semibold text-slate-300 mb-1">Shared Access Code (for score editing)</label>
-            <input id="input-access-code" type="text" maxlength="16" placeholder="e.g., 1234 or DINK" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono uppercase text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div>
-            <label for="input-num-courts" class="block text-xs font-semibold text-slate-300 mb-1">Number of Courts</label>
-            <div class="flex items-center gap-2">
-              <button type="button" data-step-target="input-num-courts" data-step="-1" class="step-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-bold active:scale-95">−</button>
-              <input id="input-num-courts" type="number" min="1" max="10" value="2" class="w-full h-11 text-center rounded-xl bg-slate-950 border border-slate-700 text-base font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button type="button" data-step-target="input-num-courts" data-step="1" class="step-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-bold active:scale-95">+</button>
-            </div>
-          </div>
-          <div>
-            <label for="input-num-rounds" class="block text-xs font-semibold text-slate-300 mb-1">Number of Rounds</label>
-            <div class="flex items-center gap-2">
-              <button type="button" data-step-target="input-num-rounds" data-step="-1" class="step-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-bold active:scale-95">−</button>
-              <input id="input-num-rounds" type="number" min="1" max="20" value="6" class="w-full h-11 text-center rounded-xl bg-slate-950 border border-slate-700 text-base font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button type="button" data-step-target="input-num-rounds" data-step="1" class="step-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-bold active:scale-95">+</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
-          <div id="capacity-summary" class="text-xs text-slate-400">
-            <!-- Populated dynamically -->
-          </div>
-          <button id="btn-generate-schedule" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-900/40 transition active:scale-95">
-            ⚡ Generate Balanced Doubles Schedule
-          </button>
-        </div>
-      </div>
-
-      <!-- Player Roster Card -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Player Roster (<span id="player-count">0</span>)</h2>
-            <p class="text-xs text-slate-400">Skill levels: 1 = Beginner, 2 = Intermediate, 3 = Strong Int., 4 = Advanced, 5 = Pro/Open</p>
-          </div>
-          <button id="btn-load-default-roster" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 transition active:scale-95">
-            Load 8-Player Example
-          </button>
-        </div>
-
-        <!-- Add Player Form -->
-        <form id="form-add-player" class="flex flex-col sm:flex-row gap-2 mb-4">
-          <input id="input-player-name" type="text" placeholder="Player name" required class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <select id="input-player-skill" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="1">Skill 1 — Beginner</option>
-            <option value="2" selected>Skill 2 — Intermediate</option>
-            <option value="3">Skill 3 — Strong Int.</option>
-            <option value="4">Skill 4 — Advanced</option>
-            <option value="5">Skill 5 — Open / Pro</option>
-          </select>
-          <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95 shrink-0">
-            + Add Player
-          </button>
-        </form>
-
-        <!-- Roster List -->
-        <div id="roster-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: SCHEDULE & LIVE SCORES ==================== -->
-    <section id="tab-schedule" class="hidden space-y-4">
-      <!-- Status Bar -->
+    <!-- ==================== TAB 1: SCHEDULE & LIVE SCORES ==================== -->
+    <section id="tab-schedule" class="space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="schedule-session-title" class="text-base sm:text-lg font-bold text-white">No Active Schedule</h2>
+          <h2 id="schedule-session-title" class="text-base sm:text-lg font-bold text-white">Sunday Pickleball Crew</h2>
           <p id="schedule-mode-hint" class="text-xs text-slate-400">Read-only view. Unlock with the shared session code to enter scores.</p>
         </div>
         <div class="flex items-center gap-2">
@@ -219,13 +111,12 @@
         </div>
       </div>
 
-      <!-- Rounds Container -->
       <div id="schedule-container" class="space-y-4">
         <!-- Populated dynamically -->
       </div>
     </section>
 
-    <!-- ==================== TAB 3: LEADERBOARD ==================== -->
+    <!-- ==================== TAB 2: LEADERBOARD ==================== -->
     <section id="tab-leaderboard" class="hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -262,15 +153,97 @@
       </div>
     </section>
 
+    <!-- ==================== TAB 3: SETUP ==================== -->
+    <section id="tab-setup" class="hidden space-y-5">
+      <!-- Session Config Card -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Session Setup</h2>
+            <p class="text-xs text-slate-400">Configure courts, rounds, and the shared session code for scorekeepers.</p>
+          </div>
+          <span id="save-indicator" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">Ready</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="input-session-name" class="block text-xs font-semibold text-slate-300 mb-1">Session Name</label>
+            <input id="input-session-name" type="text" placeholder="e.g., Sunday Pickleball Crew" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="input-access-code" class="block text-xs font-semibold text-slate-300 mb-1">Shared Session Code (sync &amp; unlock scoring)</label>
+            <input id="input-access-code" type="text" maxlength="20" placeholder="e.g., 1234 or DINK" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono uppercase text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="input-num-courts" class="block text-xs font-semibold text-slate-300 mb-1">Number of Courts</label>
+            <div class="flex items-center gap-2">
+              <button type="button" data-step-target="input-num-courts" data-step="-1" class="step-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-bold active:scale-95">−</button>
+              <input id="input-num-courts" type="number" min="1" max="10" value="2" class="w-full h-11 text-center rounded-xl bg-slate-950 border border-slate-700 text-base font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" data-step-target="input-num-courts" data-step="1" class="step-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-bold active:scale-95">+</button>
+            </div>
+          </div>
+          <div>
+            <label for="input-num-rounds" class="block text-xs font-semibold text-slate-300 mb-1">Number of Rounds</label>
+            <div class="flex items-center gap-2">
+              <button type="button" data-step-target="input-num-rounds" data-step="-1" class="step-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-bold active:scale-95">−</button>
+              <input id="input-num-rounds" type="number" min="1" max="20" value="6" class="w-full h-11 text-center rounded-xl bg-slate-950 border border-slate-700 text-base font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" data-step-target="input-num-rounds" data-step="1" class="step-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-bold active:scale-95">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
+          <div id="capacity-summary" class="text-xs text-slate-400"></div>
+          <button id="btn-generate-schedule" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-900/40 transition active:scale-95">
+            ⚡ Generate Schedule
+          </button>
+        </div>
+      </div>
+
+      <!-- Player Roster Card -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Player Roster (<span id="player-count">0</span>)</h2>
+            <p class="text-xs text-slate-400">Skill levels: 1 = Beginner, 2 = Intermediate, 3 = Strong Int., 4 = Advanced, 5 = Pro/Open</p>
+          </div>
+          <button id="btn-load-default-roster" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 transition active:scale-95">
+            Load 8-Player Default
+          </button>
+        </div>
+
+        <!-- Add Player Form -->
+        <form id="form-add-player" class="flex flex-col sm:flex-row gap-2 mb-4">
+          <input id="input-player-name" type="text" placeholder="Player name" required class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <select id="input-player-skill" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="1">Skill 1 — Beginner</option>
+            <option value="2" selected>Skill 2 — Intermediate</option>
+            <option value="3">Skill 3 — Strong Int.</option>
+            <option value="4">Skill 4 — Advanced</option>
+            <option value="5">Skill 5 — Open / Pro</option>
+          </select>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95 shrink-0">
+            + Add Player
+          </button>
+        </form>
+
+        <!-- Roster List -->
+        <div id="roster-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
     <!-- ==================== TAB 4: SUPABASE / CLOUD SYNC ==================== -->
     <section id="tab-cloud" class="hidden space-y-4">
       <!-- Cloud Session Quick Actions -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold text-white">Supabase Real-Time Sync (Optional)</h2>
-          <p class="text-xs text-slate-400">
-            Works 100% locally out of the box. Paste your free Supabase Project URL &amp; Anon Key below to sync scores live across friends' phones on GitHub Pages.
-          </p>
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Supabase Real-Time Sync</h2>
+            <p class="text-xs text-slate-400">
+              Pre-configured with your Supabase project and auto-connected on load. Overrides are saved locally in your browser.
+            </p>
+          </div>
+          <span id="cloud-tab-status-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-amber-300 border border-slate-700">Connecting...</span>
         </div>
 
         <div class="grid grid-cols-1 gap-3">
@@ -279,35 +252,38 @@
             <input id="sb-url" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label for="sb-key" class="block text-xs font-semibold text-slate-300 mb-1">Supabase Anon / Public Key</label>
-            <input id="sb-key" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label for="sb-key" class="block text-xs font-semibold text-slate-300 mb-1">Supabase Publishable Key</label>
+            <input id="sb-key" type="text" placeholder="sb_publishable_..." class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
 
         <div class="flex flex-wrap gap-2">
           <button id="btn-save-sb-config" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition active:scale-95">
-            Save &amp; Connect Supabase
+            Save &amp; Reconnect
           </button>
-          <button id="btn-clear-sb-config" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs sm:text-sm border border-slate-700 transition active:scale-95">
-            Switch to Local Mode
+          <button id="btn-reset-sb-defaults" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs sm:text-sm border border-slate-700 transition active:scale-95">
+            Use Baked-In Defaults
           </button>
         </div>
 
         <!-- Join / Create Cloud Session -->
         <div class="pt-4 border-t border-slate-800 space-y-3">
-          <h3 class="text-sm font-bold text-white">Join or Publish a Cloud Session</h3>
+          <h3 class="text-sm font-bold text-white">Share, Join, or Publish Session</h3>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="input-join-code" type="text" placeholder="Enter session code (e.g., SUN-8K2)" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono uppercase text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input id="input-join-code" type="text" placeholder="Session code (e.g., PB-8K2F)" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono uppercase text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <button id="btn-join-cloud-session" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 font-bold text-xs sm:text-sm transition active:scale-95">
               Join Session
             </button>
             <button id="btn-publish-cloud-session" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs sm:text-sm transition active:scale-95">
-              Publish New Cloud Session
+              Publish / Sync Now
             </button>
           </div>
-          <p class="text-[11px] text-slate-400">
-            Publishing uploads your current roster and schedule and gives you a shareable <code class="text-emerald-400">?session=CODE</code> link.
-          </p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="btn-copy-session-url" class="px-3.5 py-2 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-700/60 text-xs font-semibold transition active:scale-95">
+              📋 Copy Shareable ?session=CODE Link
+            </button>
+            <span id="share-url-preview" class="text-[11px] font-mono text-slate-400 truncate max-w-full"></span>
+          </div>
         </div>
       </div>
 
@@ -316,33 +292,25 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-bold text-white">Supabase SQL Schema</h3>
-            <p class="text-xs text-slate-400">Paste this into your Supabase Dashboard → SQL Editor → Run.</p>
+            <p class="text-xs text-slate-400">Run this in Supabase Dashboard → SQL Editor. Also add <code>pickleball_sessions</code> to Realtime publications.</p>
           </div>
-          <button id="btn-copy-sql" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-semibold border border-slate-700 transition active:scale-95">
+          <button id="btn-copy-sql" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-semibold border border-slate-700 transition active:scale-95 shrink-0">
             Copy SQL
           </button>
         </div>
-        <pre id="sql-schema-code" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] sm:text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed">create table if not exists public.sessions (
-  code text primary key,
-  name text not null default 'Pickleball Session',
-  state_json jsonb not null,
+        <pre id="sql-schema-code" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] sm:text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed">create table if not exists public.pickleball_sessions (
+  session_code text primary key,
+  state jsonb not null,
   updated_at timestamptz not null default now()
 );
 
--- Enable Row Level Security (public read/write for friend-group sessions)
-alter table public.sessions enable row level security;
+alter table public.pickleball_sessions enable row level security;
 
-create policy "Allow public read sessions"
-  on public.sessions for select using (true);
-
-create policy "Allow public insert sessions"
-  on public.sessions for insert with check (true);
-
-create policy "Allow public update sessions"
-  on public.sessions for update using (true);
-
--- Enable Realtime updates
-alter publication supabase_realtime add table public.sessions;</pre>
+create policy "Allow friend group read/write"
+  on public.pickleball_sessions
+  for all
+  using (true)
+  with check (true);</pre>
       </div>
 
       <!-- Backup / Restore Card -->
@@ -374,7 +342,7 @@ alter publication supabase_realtime add table public.sessions;</pre>
         <button id="btn-close-unlock-modal" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
       <p class="text-xs text-slate-400">
-        Enter the shared session access code to enable score editing on this device.
+        Enter the shared session code to enable score editing on this device.
       </p>
       <form id="form-unlock-code" class="space-y-3">
         <input id="input-unlock-code" type="text" placeholder="Enter shared code" autocomplete="off" required class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-center text-lg font-mono uppercase tracking-widest text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -387,7 +355,7 @@ alter publication supabase_realtime add table public.sessions;</pre>
     </div>
   </div>
 
-  <!-- Modal: Confirm Action (No native confirm()) -->
+  <!-- Modal: Confirm Action -->
   <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl space-y-4">
       <h3 id="confirm-title" class="text-base font-bold text-white">Confirm Action</h3>
@@ -402,14 +370,19 @@ alter publication supabase_realtime add table public.sessions;</pre>
   <script>
     /*************************************************************************
      * DinkSync — Pickleball Doubles Rotation & Live Scoring
-     * Single-file app ready for GitHub Pages + optional Supabase Realtime.
+     * Pre-configured for GitHub Pages + Supabase Realtime
      *************************************************************************/
+
+    // Baked-in Supabase credentials (used automatically unless overridden in localStorage)
+    const DEFAULT_SUPABASE_URL = 'https://mklxhfskeexljcsshssq.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_zNdAFpDG2VnSWzpAN5BpkQ_Shk8LuKN';
+    const SUPABASE_TABLE = 'pickleball_sessions';
 
     const STORAGE_KEY_STATE = 'dinksync_state_v1';
     const STORAGE_KEY_SB = 'dinksync_supabase_cfg_v1';
     const SESSION_KEY_UNLOCKED = 'dinksync_unlocked_code_v1';
 
-    // Default 8-player example roster requested
+    // Default 8-player roster
     const DEFAULT_ROSTER = [
       { id: 'p1', name: 'Bella', skill: 1 },
       { id: 'p2', name: 'Jill',  skill: 1 },
@@ -437,7 +410,7 @@ alter publication supabase_realtime add table public.sessions;</pre>
       numCourts: 2,
       numRounds: 6,
       players: JSON.parse(JSON.stringify(DEFAULT_ROSTER)),
-      rounds: [] // [{ roundNumber, matches: [{ id, court, teamA:[id,id], teamB:[id,id], scoreA:null, scoreB:null }], resting:[id,...] }]
+      rounds: []
     };
 
     let supabaseClient = null;
@@ -507,10 +480,15 @@ alter publication supabase_realtime add table public.sessions;</pre>
       confirmCallback = null;
     }
 
+    function getActiveUnlockCode() {
+      return (state.accessCode || state.sessionCode || '').trim().toUpperCase();
+    }
+
     function isScoreUnlocked() {
-      if (!state.accessCode || state.accessCode.trim() === '') return true;
-      const saved = sessionStorage.getItem(SESSION_KEY_UNLOCKED) || '';
-      return saved.toUpperCase() === state.accessCode.trim().toUpperCase();
+      const expected = getActiveUnlockCode();
+      if (!expected) return true;
+      const saved = (sessionStorage.getItem(SESSION_KEY_UNLOCKED) || '').trim().toUpperCase();
+      return saved === expected;
     }
 
     function getPlayerById(id) {
@@ -521,8 +499,14 @@ alter publication supabase_realtime add table public.sessions;</pre>
       return [a, b].sort().join('|');
     }
 
+    function getShareableUrl() {
+      const url = new URL(window.location.href);
+      if (state.sessionCode) url.searchParams.set('session', state.sessionCode);
+      return url.toString();
+    }
+
     // -----------------------------------------------------------------------
-    // Persistence: LocalStorage + Optional Supabase Sync
+    // Persistence: LocalStorage + Supabase Realtime Sync
     // -----------------------------------------------------------------------
     function saveStateLocal() {
       try {
@@ -550,20 +534,77 @@ alter publication supabase_realtime add table public.sessions;</pre>
       const dot = document.getElementById('sync-status-dot');
       const label = document.getElementById('sync-status-text');
       const badge = document.getElementById('active-session-badge');
+      const cloudBadge = document.getElementById('cloud-tab-status-badge');
+      const preview = document.getElementById('share-url-preview');
+
       label.textContent = text;
+      if (cloudBadge) {
+        cloudBadge.textContent = text;
+      }
+
       if (mode === 'live') {
         dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        if (cloudBadge) cloudBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700';
       } else if (mode === 'error') {
         dot.className = 'inline-block w-2 h-2 rounded-full bg-rose-400';
+        if (cloudBadge) cloudBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-950 text-rose-300 border border-rose-700';
       } else {
         dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400';
+        if (cloudBadge) cloudBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-amber-300 border border-slate-700';
       }
+
       if (state.sessionCode) {
         badge.textContent = state.sessionCode;
         badge.classList.remove('hidden');
+        if (preview) preview.textContent = getShareableUrl();
       } else {
         badge.classList.add('hidden');
+        if (preview) preview.textContent = 'Publish or join a session to generate a ?session=CODE link.';
       }
+    }
+
+    function getSupabaseCredentials() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SB);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.url && parsed.key) {
+            return { url: parsed.url.trim(), key: parsed.key.trim() };
+          }
+        }
+      } catch (e) {
+        console.warn('Could not read saved Supabase config', e);
+      }
+      return {
+        url: DEFAULT_SUPABASE_URL,
+        key: DEFAULT_SUPABASE_KEY
+      };
+    }
+
+    function initSupabaseAuto() {
+      const cfg = getSupabaseCredentials();
+      document.getElementById('sb-url').value = cfg.url;
+      document.getElementById('sb-key').value = cfg.key;
+
+      if (!cfg.url || !cfg.key) {
+        supabaseClient = null;
+        updateSyncStatusUI('local', 'Local Mode');
+        return false;
+      }
+
+      if (window.supabase && window.supabase.createClient) {
+        try {
+          supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+          updateSyncStatusUI('live', state.sessionCode ? 'Supabase Live' : 'Supabase Ready');
+          return true;
+        } catch (err) {
+          console.error('Supabase init error:', err);
+          updateSyncStatusUI('error', 'Init Error');
+          return false;
+        }
+      }
+      updateSyncStatusUI('error', 'SDK Unavailable');
+      return false;
     }
 
     async function persistState(pushToCloud = true) {
@@ -574,12 +615,12 @@ alter publication supabase_realtime add table public.sessions;</pre>
       if (pushToCloud && supabaseClient && state.sessionCode && !isRemoteUpdating) {
         try {
           if (indicator) indicator.textContent = 'Syncing...';
+          const cleanCode = state.sessionCode.trim().toUpperCase();
           const { error } = await supabaseClient
-            .from('sessions')
+            .from(SUPABASE_TABLE)
             .upsert({
-              code: state.sessionCode.toUpperCase(),
-              name: state.sessionName || 'Pickleball Session',
-              state_json: state,
+              session_code: cleanCode,
+              state: state,
               updated_at: new Date().toISOString()
             });
           if (error) throw error;
@@ -593,44 +634,27 @@ alter publication supabase_realtime add table public.sessions;</pre>
       }
     }
 
-    function initSupabaseFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_SB);
-        if (!raw) return false;
-        const cfg = JSON.parse(raw);
-        if (!cfg.url || !cfg.key) return false;
-        document.getElementById('sb-url').value = cfg.url;
-        document.getElementById('sb-key').value = cfg.key;
-        if (window.supabase && window.supabase.createClient) {
-          supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
-          updateSyncStatusUI('live', state.sessionCode ? 'Supabase Live' : 'Supabase Ready');
-          return true;
-        }
-      } catch (e) {
-        console.warn('Supabase init failed', e);
-      }
-      return false;
-    }
-
     function subscribeToSessionRealtime(code) {
       if (!supabaseClient || !code) return;
+      const cleanCode = code.trim().toUpperCase();
       if (realtimeChannel) {
         supabaseClient.removeChannel(realtimeChannel);
+        realtimeChannel = null;
       }
       realtimeChannel = supabaseClient
-        .channel(`session_${code}`)
+        .channel(`pickleball_${cleanCode}`)
         .on(
           'postgres_changes',
           {
             event: '*',
             schema: 'public',
-            table: 'sessions',
-            filter: `code=eq.${code.toUpperCase()}`
+            table: SUPABASE_TABLE,
+            filter: `session_code=eq.${cleanCode}`
           },
           (payload) => {
-            if (payload.new && payload.new.state_json) {
+            if (payload.new && payload.new.state) {
               isRemoteUpdating = true;
-              state = { ...state, ...payload.new.state_json };
+              state = { ...state, ...payload.new.state, sessionCode: cleanCode };
               saveStateLocal();
               renderAll();
               isRemoteUpdating = false;
@@ -638,54 +662,64 @@ alter publication supabase_realtime add table public.sessions;</pre>
             }
           }
         )
-        .subscribe();
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            updateSyncStatusUI('live', 'Supabase Live');
+          }
+        });
     }
 
-    async function joinCloudSession(code) {
+    async function joinCloudSession(code, silentIfMissing = false) {
       if (!supabaseClient) {
-        showToast('Connect Supabase first in the Sync tab.', 'error');
+        if (!silentIfMissing) showToast('Supabase is not connected.', 'error');
         return;
       }
-      const cleanCode = code.trim().toUpperCase();
+      const cleanCode = (code || '').trim().toUpperCase();
       if (!cleanCode) return;
       try {
         const { data, error } = await supabaseClient
-          .from('sessions')
+          .from(SUPABASE_TABLE)
           .select('*')
-          .eq('code', cleanCode)
+          .eq('session_code', cleanCode)
           .single();
+
         if (error || !data) {
-          showToast(`Session "${cleanCode}" not found.`, 'error');
+          if (!silentIfMissing) showToast(`Session "${cleanCode}" not found.`, 'error');
           return;
         }
         isRemoteUpdating = true;
-        state = { ...state, ...data.state_json, sessionCode: cleanCode };
+        state = { ...state, ...data.state, sessionCode: cleanCode };
         saveStateLocal();
         isRemoteUpdating = false;
         subscribeToSessionRealtime(cleanCode);
-        updateSyncStatusUI('live', 'Supabase Live');
         updateUrlSessionParam(cleanCode);
+        document.getElementById('input-join-code').value = cleanCode;
+        updateSyncStatusUI('live', 'Supabase Live');
         renderAll();
         showToast(`Joined session ${cleanCode}!`, 'success');
         switchTab('schedule');
       } catch (err) {
         console.error(err);
-        showToast('Failed to join cloud session.', 'error');
+        if (!silentIfMissing) showToast('Failed to join cloud session.', 'error');
       }
     }
 
     async function publishCloudSession() {
       if (!supabaseClient) {
-        showToast('Paste your Supabase URL & Anon Key first.', 'error');
+        showToast('Supabase is not connected.', 'error');
         return;
       }
-      const code = state.sessionCode || generateSessionCode();
-      state.sessionCode = code.toUpperCase();
+      const inputJoin = document.getElementById('input-join-code').value.trim().toUpperCase();
+      const chosenCode = inputJoin || state.sessionCode || state.accessCode || generateSessionCode();
+      state.sessionCode = chosenCode.toUpperCase();
+      if (!state.accessCode) state.accessCode = state.sessionCode;
+
       await persistState(true);
       subscribeToSessionRealtime(state.sessionCode);
       updateUrlSessionParam(state.sessionCode);
       document.getElementById('input-join-code').value = state.sessionCode;
-      showToast(`Published! Code: ${state.sessionCode}`, 'success');
+      updateSyncStatusUI('live', 'Supabase Live');
+      showToast(`Synced! Session code: ${state.sessionCode}`, 'success');
     }
 
     function generateSessionCode() {
@@ -708,10 +742,6 @@ alter publication supabase_realtime add table public.sessions;</pre>
 
     // -----------------------------------------------------------------------
     // Smart Doubles Rotation Generator Algorithm
-    // Balances:
-    //  1) Rest fairness (consecutive sit-outs minimized, total games balanced)
-    //  2) Competitive team skill balance (|TeamA_skill - TeamB_skill| minimized)
-    //  3) Partnership & matchup variety (penalizes repeated partners/opponents)
     // -----------------------------------------------------------------------
     function generateSchedule() {
       const players = state.players;
@@ -744,9 +774,6 @@ alter publication supabase_realtime add table public.sessions;</pre>
       for (let r = 1; r <= state.numRounds; r++) {
         const numActive = activeCourts * 4;
 
-        // Priority sort: who should PLAY this round
-        // Higher consecutiveRests -> MUST play first
-        // Lower gamesPlayed -> priority to play
         const sortedForPlay = [...players].sort((a, b) => {
           if (consecutiveRests[b.id] !== consecutiveRests[a.id]) {
             return consecutiveRests[b.id] - consecutiveRests[a.id];
@@ -760,11 +787,9 @@ alter publication supabase_realtime add table public.sessions;</pre>
         const activePlayers = sortedForPlay.slice(0, numActive);
         const restingPlayers = sortedForPlay.slice(numActive);
 
-        // Shuffle activePlayers slightly before searching best court groupings
         let bestGrouping = null;
         let bestCost = Infinity;
 
-        // Monte Carlo search (150 iterations) finds very balanced skill + low-repeat matchups instantaneously
         const TRIALS = 150;
         for (let t = 0; t < TRIALS; t++) {
           const pool = [...activePlayers].sort(() => Math.random() - 0.5);
@@ -777,7 +802,6 @@ alter publication supabase_realtime add table public.sessions;</pre>
             const p2 = pool[c * 4 + 2];
             const p3 = pool[c * 4 + 3];
 
-            // Test all 3 ways to split 4 players into 2 teams of 2
             const splits = [
               { a: [p0, p1], b: [p2, p3] },
               { a: [p0, p2], b: [p1, p3] },
@@ -792,12 +816,10 @@ alter publication supabase_realtime add table public.sessions;</pre>
               const skillB = s.b[0].skill + s.b[1].skill;
               const skillDiff = Math.abs(skillA - skillB);
 
-              // Penalize repeated partnerships heavily
               const pkA = pairKey(s.a[0].id, s.a[1].id);
               const pkB = pairKey(s.b[0].id, s.b[1].id);
               const partnerRepeat = (partnerCount[pkA] || 0) + (partnerCount[pkB] || 0);
 
-              // Penalize repeated opponents moderately
               const oppKeys = [
                 pairKey(s.a[0].id, s.b[0].id),
                 pairKey(s.a[0].id, s.b[1].id),
@@ -806,7 +828,6 @@ alter publication supabase_realtime add table public.sessions;</pre>
               ];
               const oppRepeat = oppKeys.reduce((acc, k) => acc + (opponentCount[k] || 0), 0);
 
-              // Weighting: skill balance (10x), partner repeats (8x), opponent repeats (2.5x)
               const cost = (skillDiff * 10) + (partnerRepeat * 8) + (oppRepeat * 2.5);
               if (cost < bestSplitCost) {
                 bestSplitCost = cost;
@@ -831,7 +852,6 @@ alter publication supabase_realtime add table public.sessions;</pre>
           }
         }
 
-        // Update tracking stats
         bestGrouping.forEach(m => {
           const pkA = pairKey(m.teamA[0], m.teamA[1]);
           const pkB = pairKey(m.teamB[0], m.teamB[1]);
@@ -876,15 +896,7 @@ alter publication supabase_realtime add table public.sessions;</pre>
     function computeLeaderboard() {
       const stats = {};
       state.players.forEach(p => {
-        stats[p.id] = {
-          player: p,
-          wins: 0,
-          losses: 0,
-          pf: 0,
-          pa: 0,
-          gp: 0,
-          rest: 0
-        };
+        stats[p.id] = { player: p, wins: 0, losses: 0, pf: 0, pa: 0, gp: 0, rest: 0 };
       });
 
       let totalMatches = 0;
@@ -950,6 +962,8 @@ alter publication supabase_realtime add table public.sessions;</pre>
       renderSetup();
       renderSchedule();
       renderLeaderboard();
+      const preview = document.getElementById('share-url-preview');
+      if (preview && state.sessionCode) preview.textContent = getShareableUrl();
     }
 
     function renderLockUI() {
@@ -1028,7 +1042,7 @@ alter publication supabase_realtime add table public.sessions;</pre>
           <div class="bg-slate-900 border border-dashed border-slate-700 rounded-2xl p-8 text-center space-y-3">
             <div class="text-3xl">🏓</div>
             <h3 class="text-sm font-bold text-white">No schedule generated yet</h3>
-            <p class="text-xs text-slate-400">Head to Setup to review your players and tap Generate Balanced Doubles Schedule.</p>
+            <p class="text-xs text-slate-400">Open Setup to review your players and tap Generate Schedule.</p>
             <button onclick="switchTab('setup')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Go to Setup</button>
           </div>
         `;
@@ -1075,7 +1089,6 @@ alter publication supabase_realtime add table public.sessions;</pre>
               </div>
 
               <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
-                <!-- Team A -->
                 <div class="p-2.5 rounded-xl border transition ${aWon ? 'bg-emerald-950/40 border-emerald-500/50' : 'bg-slate-900 border-slate-800'}">
                   <div class="text-xs sm:text-sm font-bold text-white leading-snug ${aWon ? 'text-emerald-300' : ''}">
                     ${escapeHtml(a0.name)} <span class="text-slate-500 font-normal">/</span> ${escapeHtml(a1.name)}
@@ -1088,10 +1101,8 @@ alter publication supabase_realtime add table public.sessions;</pre>
                   </div>
                 </div>
 
-                <!-- VS Divider -->
                 <div class="text-[11px] font-black text-slate-600 uppercase">VS</div>
 
-                <!-- Team B -->
                 <div class="p-2.5 rounded-xl border transition ${bWon ? 'bg-emerald-950/40 border-emerald-500/50' : 'bg-slate-900 border-slate-800'}">
                   <div class="text-xs sm:text-sm font-bold text-white leading-snug text-right ${bWon ? 'text-emerald-300' : ''}">
                     ${bWon ? '<span class="mr-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">W</span>' : ''}
@@ -1170,12 +1181,10 @@ alter publication supabase_realtime add table public.sessions;</pre>
     // Event Wiring
     // -----------------------------------------------------------------------
     function setupEvents() {
-      // Tab buttons
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      // Stepper buttons (+/- courts & rounds)
       document.querySelectorAll('.step-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const input = document.getElementById(btn.dataset.stepTarget);
@@ -1187,7 +1196,6 @@ alter publication supabase_realtime add table public.sessions;</pre>
         });
       });
 
-      // Session settings inputs
       document.getElementById('input-session-name').addEventListener('change', (e) => {
         state.sessionName = e.target.value.trim() || 'Pickleball Session';
         persistState(true);
@@ -1213,7 +1221,6 @@ alter publication supabase_realtime add table public.sessions;</pre>
         renderSetup();
       });
 
-      // Add player
       document.getElementById('form-add-player').addEventListener('submit', (e) => {
         e.preventDefault();
         const nameEl = document.getElementById('input-player-name');
@@ -1226,15 +1233,13 @@ alter publication supabase_realtime add table public.sessions;</pre>
         renderAll();
       });
 
-      // Load default 8-player example roster
       document.getElementById('btn-load-default-roster').addEventListener('click', () => {
         state.players = JSON.parse(JSON.stringify(DEFAULT_ROSTER));
         persistState(true);
         renderAll();
-        showToast('Loaded 8-player example roster!', 'success');
+        showToast('Loaded 8-player default roster!', 'success');
       });
 
-      // Roster edit/remove delegation
       document.getElementById('roster-list').addEventListener('change', (e) => {
         const nameId = e.target.dataset.playerName;
         const skillId = e.target.dataset.playerSkill;
@@ -1261,7 +1266,6 @@ alter publication supabase_realtime add table public.sessions;</pre>
         renderAll();
       });
 
-      // Generate schedule
       document.getElementById('btn-generate-schedule').addEventListener('click', () => {
         if (state.rounds.length > 0) {
           openConfirmModal(
@@ -1277,7 +1281,6 @@ alter publication supabase_realtime add table public.sessions;</pre>
         }
       });
 
-      // Score editing delegation
       const schedContainer = document.getElementById('schedule-container');
       schedContainer.addEventListener('click', (e) => {
         const btn = e.target.closest('.score-btn');
@@ -1311,7 +1314,6 @@ alter publication supabase_realtime add table public.sessions;</pre>
         renderLeaderboard();
       });
 
-      // Unlock / Lock Scoring buttons
       const handleLockToggle = () => {
         if (isScoreUnlocked()) {
           sessionStorage.removeItem(SESSION_KEY_UNLOCKED);
@@ -1339,7 +1341,7 @@ alter publication supabase_realtime add table public.sessions;</pre>
       document.getElementById('form-unlock-code').addEventListener('submit', (e) => {
         e.preventDefault();
         const entered = document.getElementById('input-unlock-code').value.trim().toUpperCase();
-        const expected = (state.accessCode || '').trim().toUpperCase();
+        const expected = getActiveUnlockCode();
         if (entered === expected || expected === '') {
           sessionStorage.setItem(SESSION_KEY_UNLOCKED, expected);
           document.getElementById('modal-unlock').classList.add('hidden');
@@ -1353,41 +1355,39 @@ alter publication supabase_realtime add table public.sessions;</pre>
         }
       });
 
-      // Confirm modal buttons
       document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
       document.getElementById('btn-confirm-ok').addEventListener('click', () => {
         if (typeof confirmCallback === 'function') confirmCallback();
       });
 
-      // Copy share link
       document.getElementById('btn-share-link').addEventListener('click', () => {
-        const url = new URL(window.location.href);
-        if (state.sessionCode) url.searchParams.set('session', state.sessionCode);
-        copyText(url.toString(), 'Share link copied!');
+        copyText(getShareableUrl(), 'Share link copied!');
       });
 
-      // Supabase config
+      document.getElementById('btn-copy-session-url').addEventListener('click', () => {
+        copyText(getShareableUrl(), 'Session share link copied!');
+      });
+
       document.getElementById('btn-save-sb-config').addEventListener('click', () => {
         const url = document.getElementById('sb-url').value.trim();
         const key = document.getElementById('sb-key').value.trim();
         if (!url || !key) {
-          showToast('Please enter both Supabase URL and Anon Key.', 'error');
+          showToast('Please enter both Supabase URL and Publishable Key.', 'error');
           return;
         }
         localStorage.setItem(STORAGE_KEY_SB, JSON.stringify({ url, key }));
-        initSupabaseFromStorage();
-        showToast('Supabase configured!', 'success');
+        if (initSupabaseAuto() && state.sessionCode) {
+          subscribeToSessionRealtime(state.sessionCode);
+        }
+        showToast('Supabase config saved & connected!', 'success');
       });
 
-      document.getElementById('btn-clear-sb-config').addEventListener('click', () => {
+      document.getElementById('btn-reset-sb-defaults').addEventListener('click', () => {
         localStorage.removeItem(STORAGE_KEY_SB);
-        if (realtimeChannel && supabaseClient) {
-          supabaseClient.removeChannel(realtimeChannel);
+        if (initSupabaseAuto() && state.sessionCode) {
+          subscribeToSessionRealtime(state.sessionCode);
         }
-        supabaseClient = null;
-        realtimeChannel = null;
-        updateSyncStatusUI('local', 'Local Mode');
-        showToast('Switched to Local Mode.', 'info');
+        showToast('Restored baked-in Supabase defaults.', 'info');
       });
 
       document.getElementById('btn-join-cloud-session').addEventListener('click', () => {
@@ -1397,13 +1397,10 @@ alter publication supabase_realtime add table public.sessions;</pre>
 
       document.getElementById('btn-publish-cloud-session').addEventListener('click', publishCloudSession);
 
-      // Copy SQL schema
       document.getElementById('btn-copy-sql').addEventListener('click', () => {
-        const sql = document.getElementById('sql-schema-code').textContent;
-        copyText(sql, 'SQL schema copied!');
+        copyText(document.getElementById('sql-schema-code').textContent, 'SQL schema copied!');
       });
 
-      // Export / Import / Reset
       document.getElementById('btn-export-json').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
@@ -1462,26 +1459,26 @@ alter publication supabase_realtime add table public.sessions;</pre>
     }
 
     // -----------------------------------------------------------------------
-    // Bootstrap
+    // Bootstrap: Auto-connect Supabase & Auto-join ?session=CODE
     // -----------------------------------------------------------------------
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       loadStateLocal();
       setupEvents();
-      switchTab('setup');
-      const hasSb = initSupabaseFromStorage();
+      switchTab(state.rounds && state.rounds.length > 0 ? 'schedule' : 'setup');
+      const connected = initSupabaseAuto();
       renderAll();
 
-      // Auto-join session from ?session=CODE if Supabase is configured
       try {
         const params = new URLSearchParams(window.location.search);
         const sessionParam = params.get('session');
         if (sessionParam) {
-          document.getElementById('input-join-code').value = sessionParam.toUpperCase();
-          if (hasSb) {
-            joinCloudSession(sessionParam);
-          } else {
-            showToast(`Session "${sessionParam}" detected. Add Supabase keys in Sync tab to join.`, 'info');
+          const clean = sessionParam.trim().toUpperCase();
+          document.getElementById('input-join-code').value = clean;
+          if (connected) {
+            await joinCloudSession(clean);
           }
+        } else if (connected && state.sessionCode) {
+          subscribeToSessionRealtime(state.sessionCode);
         }
       } catch (_) {}
     });
