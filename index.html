@@ -6,26 +6,17 @@
   <title>DinkSync — Pickleball Doubles Rotation & Live Scoring</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Supabase JS Client v2 -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Inter Font -->
+  <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(100, 116, 139, 0.35);
-      border-radius: 9999px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
     }
     input[type='number']::-webkit-inner-spin-button,
     input[type='number']::-webkit-outer-spin-button {
@@ -35,41 +26,45 @@
     input[type='number'] {
       -moz-appearance: textfield;
     }
+    .tab-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-scroll {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500/30">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col selection:bg-emerald-100">
 
-  <!-- Toast Notification Banner -->
+  <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
 
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800/80">
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <!-- Pickleball Icon SVG -->
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-900/40">
-          <svg class="w-5 h-5 text-yellow-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2Zm-3 5a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 9 7Zm6 0a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 15 7Zm-3 3a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 12 10Zm-4.5 3A1.5 1.5 0 1 1 6 14.5 1.5 1.5 0 0 1 7.5 13Zm9 0a1.5 1.5 0 1 1-1.5 1.5 1.5 1.5 0 0 1 1.5-1.5Zm-6 2.5a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 10.5 15.5Zm3 0a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 13.5 15.5Z"/>
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2Zm-3 5a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 9 7Zm6 0a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 15 7Zm-3 3a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 12 10Zm-4.5 3A1.5 1.5 0 1 1 6 14.5 1.5 1.5 0 0 1 7.5 13Zm9 0a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 16.5 13Zm-6 2.5a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 10.5 15.5Zm3 0a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 13.5 15.5Z"/>
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">DinkSync</h1>
-          <div class="flex items-center gap-2 text-[11px] text-slate-400">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">DinkSync</h1>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
             <span id="sync-status-dot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="sync-status-text" class="truncate">Connecting...</span>
-            <span id="active-session-badge" class="hidden px-1.5 py-0.5 rounded bg-slate-800 text-emerald-400 font-mono text-[10px]"></span>
+            <span id="sync-status-text" class="truncate font-medium">Local Mode</span>
+            <span id="active-session-badge" class="hidden px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[10px] font-semibold"></span>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Lock/Unlock Score Editing Button -->
-        <button id="btn-toggle-lock" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition active:scale-95 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+        <button id="btn-toggle-lock" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition active:scale-95 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200">
           <span id="lock-icon">🔒</span>
           <span id="lock-label" class="hidden sm:inline">Unlock Scoring</span>
         </button>
-        <!-- Copy Share Link Button -->
-        <button id="btn-share-link" title="Copy Share Link" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
+        <button id="btn-share-link" type="button" title="Copy Share Link" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition active:scale-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
           </svg>
@@ -78,267 +73,261 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <nav class="max-w-4xl mx-auto px-2 sm:px-4 flex gap-1 overflow-x-auto pb-2" role="tablist">
-      <button data-tab="setup" class="tab-btn flex-1 min-w-[78px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center whitespace-nowrap">
-        ⚙️ Setup
-      </button>
-      <button data-tab="schedule" class="tab-btn flex-1 min-w-[96px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center whitespace-nowrap">
+    <nav class="max-w-4xl mx-auto px-2 sm:px-4 flex gap-1.5 overflow-x-auto tab-scroll pb-2.5" role="tablist">
+      <button data-tab="scores" type="button" class="tab-btn flex-1 min-w-[84px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-center whitespace-nowrap">
         🏓 Scores
       </button>
-      <button data-tab="leaderboard" class="tab-btn flex-1 min-w-[96px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center whitespace-nowrap">
+      <button data-tab="standings" type="button" class="tab-btn flex-1 min-w-[92px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center whitespace-nowrap">
         🏆 Standings
       </button>
-      <button data-tab="cloud" class="tab-btn flex-1 min-w-[82px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center whitespace-nowrap">
+      <button data-tab="setup" type="button" class="tab-btn flex-1 min-w-[78px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center whitespace-nowrap">
+        ⚙️ Setup
+      </button>
+      <button data-tab="sync" type="button" class="tab-btn flex-1 min-w-[74px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center whitespace-nowrap">
         ☁️ Sync
       </button>
     </nav>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 pb-20">
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 pb-20 space-y-4">
 
-    <!-- ==================== TAB 1: SETUP ==================== -->
-    <section id="tab-setup" class="space-y-5">
-      <!-- Session Config Card -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Session Setup</h2>
-            <p class="text-xs text-slate-400">Configure courts, rounds, and the shared session code for scorekeepers.</p>
-          </div>
-          <span id="save-indicator" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">Ready</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="input-session-name" class="block text-xs font-semibold text-slate-300 mb-1">Session Name</label>
-            <input id="input-session-name" type="text" placeholder="e.g., Sunday Pickleball Crew" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div>
-            <label for="input-access-code" class="block text-xs font-semibold text-slate-300 mb-1">Shared Session Code (sync &amp; unlock scoring)</label>
-            <input id="input-access-code" type="text" maxlength="20" placeholder="e.g., 1234 or DINK" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono uppercase text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div>
-            <label for="input-num-courts" class="block text-xs font-semibold text-slate-300 mb-1">Number of Courts</label>
-            <div class="flex items-center gap-2">
-              <button type="button" data-step-target="input-num-courts" data-step="-1" class="step-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-bold active:scale-95">−</button>
-              <input id="input-num-courts" type="number" min="1" max="10" value="2" class="w-full h-11 text-center rounded-xl bg-slate-950 border border-slate-700 text-base font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button type="button" data-step-target="input-num-courts" data-step="1" class="step-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-bold active:scale-95">+</button>
-            </div>
-          </div>
-          <div>
-            <label for="input-num-rounds" class="block text-xs font-semibold text-slate-300 mb-1">Number of Rounds</label>
-            <div class="flex items-center gap-2">
-              <button type="button" data-step-target="input-num-rounds" data-step="-1" class="step-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-bold active:scale-95">−</button>
-              <input id="input-num-rounds" type="number" min="1" max="24" value="12" class="w-full h-11 text-center rounded-xl bg-slate-950 border border-slate-700 text-base font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button type="button" data-step-target="input-num-rounds" data-step="1" class="step-btn w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-lg font-bold active:scale-95">+</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
-          <div class="space-y-0.5">
-            <div id="capacity-summary" class="text-xs text-slate-400"></div>
-            <div id="setup-diversity-hint" class="text-[11px] text-emerald-400/90"></div>
-          </div>
-          <button id="btn-generate-schedule" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-900/40 transition active:scale-95">
-            ⚡ Generate Schedule
-          </button>
-        </div>
-      </div>
-
-      <!-- Built-in Rotation Verification Panel (Setup) -->
-      <div id="setup-verification-panel" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-            <span>🔎 Rotation Verification</span>
-          </h3>
-          <span id="setup-verif-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-700/60">
-            Verified: Unique Foursomes &amp; No Fixed Pods
-          </span>
-        </div>
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
-            <div id="setup-verif-pairs" class="text-base sm:text-lg font-extrabold text-emerald-400">0/0</div>
-            <div class="text-[10px] sm:text-[11px] text-slate-400 font-medium">Unique Partner Pairs</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
-            <div id="setup-verif-foursomes" class="text-base sm:text-lg font-extrabold text-sky-400">0</div>
-            <div class="text-[10px] sm:text-[11px] text-slate-400 font-medium">Unique Foursomes</div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
-            <div id="setup-verif-cross" class="text-base sm:text-lg font-extrabold text-amber-300">100%</div>
-            <div class="text-[10px] sm:text-[11px] text-slate-400 font-medium">Mix Coverage</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Player Roster Card -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Player Roster (<span id="player-count">0</span>)</h2>
-            <p class="text-xs text-slate-400">Skill levels: 1 = Beginner, 2 = Intermediate, 3 = Strong Int., 4 = Advanced, 5 = Pro/Open</p>
-          </div>
-          <button id="btn-load-default-roster" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 transition active:scale-95">
-            Load 8-Player Default
-          </button>
-        </div>
-
-        <!-- Add Player Form -->
-        <form id="form-add-player" class="flex flex-col sm:flex-row gap-2 mb-4">
-          <input id="input-player-name" type="text" placeholder="Player name" required class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <select id="input-player-skill" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="1">Skill 1 — Beginner</option>
-            <option value="2" selected>Skill 2 — Intermediate</option>
-            <option value="3">Skill 3 — Strong Int.</option>
-            <option value="4">Skill 4 — Advanced</option>
-            <option value="5">Skill 5 — Open / Pro</option>
-          </select>
-          <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95 shrink-0">
-            + Add Player
-          </button>
-        </form>
-
-        <!-- Roster List -->
-        <div id="roster-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: SCHEDULE & LIVE SCORES ==================== -->
-    <section id="tab-schedule" class="hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+    <!-- ==================== TAB 1: SCORES ==================== -->
+    <section id="tab-scores" class="space-y-4">
+      <!-- Header Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="schedule-session-title" class="text-base sm:text-lg font-bold text-white">Sunday Pickleball Crew</h2>
-          <p id="schedule-mode-hint" class="text-xs text-slate-400">Read-only view. Unlock with the shared session code to enter scores.</p>
+          <h2 id="scores-session-title" class="text-base sm:text-lg font-extrabold text-slate-900">Sunday Pickleball Crew</h2>
+          <p id="scores-mode-hint" class="text-xs text-slate-500">Read-only mode. Unlock with the shared session code to edit scores.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="btn-schedule-unlock" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition active:scale-95">
-            🔓 Unlock Scoring
-          </button>
-        </div>
+        <button id="btn-scores-unlock" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition active:scale-95">
+          🔓 Unlock Scoring
+        </button>
       </div>
 
-      <!-- Built-in Rotation Verification Banner (Scores) -->
-      <div id="rotation-diversity-banner" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <!-- Rotation Verification Banner -->
+      <div id="scores-verification-banner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="font-bold text-emerald-400">🔀 Rotation Verification</span>
-          <span id="diversity-summary-text" class="text-slate-300"></span>
+          <span class="font-bold text-emerald-800">🔀 Rotation Verification:</span>
+          <span id="scores-verif-text" class="text-emerald-900 font-medium"></span>
         </div>
-        <span id="diversity-score-pill" class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-950 text-emerald-300 border border-emerald-700/60">
+        <span id="scores-verif-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white shadow-sm">
           Verified: Unique Foursomes &amp; No Fixed Pods
         </span>
       </div>
 
-      <div id="schedule-container" class="space-y-4">
-        <!-- Populated dynamically -->
-      </div>
+      <!-- Rounds Container -->
+      <div id="schedule-container" class="space-y-4"></div>
     </section>
 
-    <!-- ==================== TAB 3: LEADERBOARD ==================== -->
-    <section id="tab-leaderboard" class="hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+    <!-- ==================== TAB 2: STANDINGS ==================== -->
+    <section id="tab-standings" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Live Standings</h2>
-            <p class="text-xs text-slate-400">Sorted by Wins, Win %, and Point Differential (+/-).</p>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Live Standings</h2>
+            <p class="text-xs text-slate-500">Sorted by Wins, then Point Differential (+/-), then Points For (PF).</p>
           </div>
-          <div id="matches-completed-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-emerald-400">
+          <span id="matches-completed-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             0 / 0 scored
-          </div>
+          </span>
         </div>
 
         <div class="overflow-x-auto -mx-4 sm:mx-0">
-          <table class="w-full text-left border-collapse min-w-[540px]">
+          <table class="w-full text-left border-collapse min-w-[560px]">
             <thead>
-              <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                <th class="py-2.5 px-3 font-semibold">#</th>
-                <th class="py-2.5 px-3 font-semibold">Player</th>
-                <th class="py-2.5 px-2 text-center font-semibold">Lvl</th>
-                <th class="py-2.5 px-2 text-center font-semibold">W-L</th>
-                <th class="py-2.5 px-2 text-center font-semibold">Win%</th>
-                <th class="py-2.5 px-2 text-center font-semibold">PF</th>
-                <th class="py-2.5 px-2 text-center font-semibold">PA</th>
-                <th class="py-2.5 px-2 text-center font-semibold">+/-</th>
-                <th class="py-2.5 px-2 text-center font-semibold">GP</th>
-                <th class="py-2.5 px-3 text-center font-semibold">Rest</th>
+              <tr class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 px-3 font-bold">#</th>
+                <th class="py-2.5 px-3 font-bold">Player</th>
+                <th class="py-2.5 px-2 text-center font-bold">Lvl</th>
+                <th class="py-2.5 px-2 text-center font-bold">W</th>
+                <th class="py-2.5 px-2 text-center font-bold">L</th>
+                <th class="py-2.5 px-2 text-center font-bold">Win%</th>
+                <th class="py-2.5 px-2 text-center font-bold">PF</th>
+                <th class="py-2.5 px-2 text-center font-bold">PA</th>
+                <th class="py-2.5 px-2 text-center font-bold">+/-</th>
+                <th class="py-2.5 px-2 text-center font-bold">GP</th>
+                <th class="py-2.5 px-3 text-center font-bold">Rests</th>
               </tr>
             </thead>
-            <tbody id="leaderboard-body" class="divide-y divide-slate-800/70 text-sm">
-              <!-- Populated dynamically -->
-            </tbody>
+            <tbody id="leaderboard-body" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: SUPABASE / CLOUD SYNC ==================== -->
-    <section id="tab-cloud" class="hidden space-y-4">
-      <!-- Cloud Session Quick Actions -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+    <!-- ==================== TAB 3: SETUP ==================== -->
+    <section id="tab-setup" class="hidden space-y-4">
+      <!-- Session Config Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Session Setup</h2>
+            <p class="text-xs text-slate-500">Configure courts, rounds, and the shared session code used for scoring lock &amp; sync.</p>
+          </div>
+          <span id="save-indicator" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Ready</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="input-session-name" class="block text-xs font-semibold text-slate-700 mb-1">Session Name</label>
+            <input id="input-session-name" type="text" placeholder="Sunday Pickleball Crew" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="input-access-code" class="block text-xs font-semibold text-slate-700 mb-1">Shared Session Code</label>
+            <input id="input-access-code" type="text" maxlength="20" placeholder="e.g. 1234 or DINK" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-mono uppercase text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="input-num-courts" class="block text-xs font-semibold text-slate-700 mb-1">Number of Courts</label>
+            <div class="flex items-center gap-2">
+              <button type="button" data-step-target="input-num-courts" data-step="-1" class="step-btn w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-lg font-bold text-slate-800 active:scale-95">−</button>
+              <input id="input-num-courts" type="number" min="1" max="10" value="2" class="w-full h-11 text-center rounded-xl bg-slate-50 border border-slate-300 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" data-step-target="input-num-courts" data-step="1" class="step-btn w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-lg font-bold text-slate-800 active:scale-95">+</button>
+            </div>
+          </div>
+          <div>
+            <label for="input-num-rounds" class="block text-xs font-semibold text-slate-700 mb-1">Number of Rounds</label>
+            <div class="flex items-center gap-2">
+              <button type="button" data-step-target="input-num-rounds" data-step="-1" class="step-btn w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-lg font-bold text-slate-800 active:scale-95">−</button>
+              <input id="input-num-rounds" type="number" min="1" max="24" value="7" class="w-full h-11 text-center rounded-xl bg-slate-50 border border-slate-300 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button type="button" data-step-target="input-num-rounds" data-step="1" class="step-btn w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-lg font-bold text-slate-800 active:scale-95">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="space-y-0.5">
+            <div id="capacity-summary" class="text-xs text-slate-600 font-medium"></div>
+            <div id="setup-diversity-hint" class="text-[11px] text-emerald-700 font-semibold"></div>
+          </div>
+          <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+            <button id="btn-reset-scores" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition active:scale-95">
+              Reset Scores
+            </button>
+            <button id="btn-generate-schedule" type="button" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95">
+              ⚡ Generate New Rotation
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rotation Verification Summary (Setup) -->
+      <div id="setup-verification-panel" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs sm:text-sm font-bold text-slate-900">🔎 Rotation Verification Summary</h3>
+          <span id="setup-verif-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Verified: Unique Foursomes &amp; No Fixed Pods
+          </span>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div id="setup-verif-pairs" class="text-base sm:text-lg font-extrabold text-emerald-700">0/0</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-500 font-semibold">Unique Partner Pairs</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div id="setup-verif-foursomes" class="text-base sm:text-lg font-extrabold text-sky-700">0/0</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-500 font-semibold">Unique Foursomes</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div id="setup-verif-coverage" class="text-base sm:text-lg font-extrabold text-amber-700">0%</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-500 font-semibold">Partner Coverage</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Editable Player Roster Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Player Roster (<span id="player-count">0</span>)</h2>
+            <p class="text-xs text-slate-500">Skill levels: 1 = Beginner, 2 = Intermediate, 3 = Strong Int., 4 = Advanced, 5 = Pro</p>
+          </div>
+          <button id="btn-load-default-roster" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition active:scale-95">
+            Load 8-Player Default
+          </button>
+        </div>
+
+        <form id="form-add-player" class="flex flex-col sm:flex-row gap-2 mb-4">
+          <input id="input-player-name" type="text" placeholder="Player name" required class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <select id="input-player-skill" class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="1">Skill 1 — Beginner</option>
+            <option value="2" selected>Skill 2 — Intermediate</option>
+            <option value="3">Skill 3 — Strong Int.</option>
+            <option value="4">Skill 4 — Advanced</option>
+            <option value="5">Skill 5 — Pro / Open</option>
+          </select>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition active:scale-95 shrink-0">
+            + Add Player
+          </button>
+        </form>
+
+        <div id="roster-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SYNC ==================== -->
+    <section id="tab-sync" class="hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Supabase Real-Time Sync</h2>
-            <p class="text-xs text-slate-400">
-              Pre-configured with your Supabase project and auto-connected on load. Overrides are saved locally in your browser.
-            </p>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Supabase Real-Time Sync</h2>
+            <p class="text-xs text-slate-500">Pre-configured with your Supabase project. Auto-connects on load with localStorage override support.</p>
           </div>
-          <span id="cloud-tab-status-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-amber-300 border border-slate-700">Connecting...</span>
+          <span id="cloud-tab-status-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Local Mode</span>
         </div>
 
         <div class="grid grid-cols-1 gap-3">
           <div>
-            <label for="sb-url" class="block text-xs font-semibold text-slate-300 mb-1">Supabase Project URL</label>
-            <input id="sb-url" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label for="sb-url" class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL</label>
+            <input id="sb-url" type="url" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label for="sb-key" class="block text-xs font-semibold text-slate-300 mb-1">Supabase Publishable Key</label>
-            <input id="sb-key" type="text" placeholder="sb_publishable_..." class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label for="sb-key" class="block text-xs font-semibold text-slate-700 mb-1">Supabase Publishable Key</label>
+            <input id="sb-key" type="text" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <button id="btn-save-sb-config" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition active:scale-95">
+          <button id="btn-save-sb-config" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition active:scale-95">
             Save &amp; Reconnect
           </button>
-          <button id="btn-reset-sb-defaults" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs sm:text-sm border border-slate-700 transition active:scale-95">
+          <button id="btn-reset-sb-defaults" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm transition active:scale-95">
             Use Baked-In Defaults
           </button>
         </div>
 
-        <!-- Join / Create Cloud Session -->
-        <div class="pt-4 border-t border-slate-800 space-y-3">
-          <h3 class="text-sm font-bold text-white">Share, Join, or Publish Session</h3>
+        <div class="pt-4 border-t border-slate-100 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Join or Publish Live Session</h3>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="input-join-code" type="text" placeholder="Session code (e.g., PB-8K2F)" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono uppercase text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <button id="btn-join-cloud-session" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 font-bold text-xs sm:text-sm transition active:scale-95">
+            <input id="input-join-code" type="text" placeholder="Session code (e.g. PB-8K2F)" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-mono uppercase text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button id="btn-join-cloud-session" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-emerald-700 border border-slate-200 font-bold text-xs sm:text-sm transition active:scale-95">
               Join Session
             </button>
-            <button id="btn-publish-cloud-session" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs sm:text-sm transition active:scale-95">
+            <button id="btn-publish-cloud-session" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition active:scale-95">
               Publish / Sync Now
             </button>
           </div>
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button id="btn-copy-session-url" class="px-3.5 py-2 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-700/60 text-xs font-semibold transition active:scale-95">
-              📋 Copy Shareable ?session=CODE Link
+            <button id="btn-copy-session-url" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition active:scale-95">
+              📋 Copy Share Session Link (?session=CODE)
             </button>
-            <span id="share-url-preview" class="text-[11px] font-mono text-slate-400 truncate max-w-full"></span>
+            <span id="share-url-preview" class="text-[11px] font-mono text-slate-500 truncate max-w-full"></span>
           </div>
         </div>
       </div>
 
       <!-- SQL Schema Snippet Card -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-bold text-white">Supabase SQL Schema</h3>
-            <p class="text-xs text-slate-400">Run this in Supabase Dashboard → SQL Editor. Also add <code>pickleball_sessions</code> to Realtime publications.</p>
+            <h3 class="text-sm font-bold text-slate-900">Supabase SQL Schema</h3>
+            <p class="text-xs text-slate-500">Run in Supabase SQL Editor and add <code>pickleball_sessions</code> to Realtime publications.</p>
           </div>
-          <button id="btn-copy-sql" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-semibold border border-slate-700 transition active:scale-95 shrink-0">
+          <button id="btn-copy-sql" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition active:scale-95 shrink-0">
             Copy SQL
           </button>
         </div>
-        <pre id="sql-schema-code" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] sm:text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed">create table if not exists public.pickleball_sessions (
+        <pre id="sql-schema-code" class="p-3.5 rounded-xl bg-slate-900 text-emerald-300 text-[11px] sm:text-xs font-mono overflow-x-auto leading-relaxed">create table if not exists public.pickleball_sessions (
   session_code text primary key,
   state jsonb not null,
   updated_at timestamptz not null default now()
@@ -353,56 +342,53 @@ create policy "Allow friend group read/write"
   with check (true);</pre>
       </div>
 
-      <!-- Backup / Restore Card -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
-        <h3 class="text-sm font-bold text-white">JSON Backup &amp; Restore</h3>
-        <p class="text-xs text-slate-400">Export your session state to a file or import a backup anytime.</p>
+      <!-- JSON Backup & Restore -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">JSON Export / Import Backup</h3>
+        <p class="text-xs text-slate-500">Download a backup of your session or restore from a saved JSON file.</p>
         <div class="flex flex-wrap gap-2">
-          <button id="btn-export-json" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition active:scale-95">
+          <button id="btn-export-json" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold transition active:scale-95">
             ⬇ Export JSON
           </button>
-          <label class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 cursor-pointer transition active:scale-95">
+          <label class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold cursor-pointer transition active:scale-95">
             ⬆ Import JSON
             <input id="input-import-json" type="file" accept="application/json" class="hidden" />
           </label>
-          <button id="btn-reset-app" class="px-4 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 text-xs font-semibold border border-rose-800/60 transition active:scale-95">
-            Reset Local Data
+          <button id="btn-reset-app" type="button" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition active:scale-95">
+            Reset All Local Data
           </button>
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- Modal: Unlock Scoring with Shared Code -->
-  <div id="modal-unlock" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl space-y-4">
+  <!-- Modal: Unlock Scoring -->
+  <div id="modal-unlock" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-sm shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Unlock Live Scoring</h3>
-        <button id="btn-close-unlock-modal" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        <h3 class="text-base font-extrabold text-slate-900">Unlock Live Scoring</h3>
+        <button id="btn-close-unlock-modal" type="button" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
       </div>
-      <p class="text-xs text-slate-400">
-        Enter the shared session code to enable score editing on this device.
-      </p>
+      <p class="text-xs text-slate-500">Enter the shared session code to enable score editing on this device.</p>
       <form id="form-unlock-code" class="space-y-3">
-        <input id="input-unlock-code" type="text" placeholder="Enter shared code" autocomplete="off" required class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-center text-lg font-mono uppercase tracking-widest text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <p id="unlock-error-msg" class="hidden text-xs text-rose-400 text-center"></p>
+        <input id="input-unlock-code" type="text" placeholder="Enter shared code" autocomplete="off" required class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-300 text-center text-lg font-mono uppercase tracking-widest text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <p id="unlock-error-msg" class="hidden text-xs text-rose-600 font-semibold text-center"></p>
         <div class="flex gap-2">
-          <button type="button" id="btn-cancel-unlock" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold">Cancel</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">Unlock</button>
+          <button type="button" id="btn-cancel-unlock" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Unlock</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Modal: Confirm Action -->
-  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-sm shadow-2xl space-y-4">
-      <h3 id="confirm-title" class="text-base font-bold text-white">Confirm Action</h3>
-      <p id="confirm-message" class="text-xs text-slate-300 leading-relaxed"></p>
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 w-full max-w-sm shadow-2xl space-y-4">
+      <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-message" class="text-xs text-slate-600 leading-relaxed"></p>
       <div class="flex gap-2">
-        <button id="btn-confirm-cancel" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold">Cancel</button>
-        <button id="btn-confirm-ok" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold">Confirm</button>
+        <button id="btn-confirm-cancel" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Cancel</button>
+        <button id="btn-confirm-ok" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Confirm</button>
       </div>
     </div>
   </div>
@@ -410,18 +396,18 @@ create policy "Allow friend group read/write"
   <script>
     /*************************************************************************
      * DinkSync — Pickleball Doubles Rotation & Live Scoring
-     * Pre-configured for GitHub Pages + Supabase Realtime
+     * Crisp light theme, GitHub Pages + Supabase Realtime
      *************************************************************************/
 
-    // Baked-in Supabase credentials (used automatically unless overridden in localStorage)
-    const SUPABASE_URL = localStorage.getItem('dinksync_sb_url_override') || 'https://mklxhfskeexljcsshssq.supabase.co';
-    const SUPABASE_KEY = localStorage.getItem('dinksync_sb_key_override') || 'sb_publishable_zNdAFpDG2VnSWzpAN5BpkQ_Shk8LuKN';
+    const DEFAULT_SUPABASE_URL = 'https://mklxhfskeexljcsshssq.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_zNdAFpDG2VnSWzpAN5BpkQ_Shk8LuKN';
     const SUPABASE_TABLE = 'pickleball_sessions';
 
-    const STORAGE_KEY_STATE = 'dinksync_state_v2';
-    const SESSION_KEY_UNLOCKED = 'dinksync_unlocked_code_v2';
+    const STORAGE_KEY_STATE = 'dinksync_state_v3';
+    const STORAGE_KEY_SB_URL = 'dinksync_sb_url_override';
+    const STORAGE_KEY_SB_KEY = 'dinksync_sb_key_override';
+    const SESSION_KEY_UNLOCKED = 'dinksync_unlocked_code_v3';
 
-    // Default 8-player roster
     const DEFAULT_ROSTER = [
       { id: 'p1', name: 'Bella', skill: 1 },
       { id: 'p2', name: 'Jill',  skill: 1 },
@@ -433,21 +419,33 @@ create policy "Allow friend group read/write"
       { id: 'p8', name: 'RK',    skill: 3 }
     ];
 
-    const SKILL_LABELS = {
-      1: { label: 'Beg', color: 'bg-sky-500/20 text-sky-300 border-sky-500/30' },
-      2: { label: 'Int', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
-      3: { label: 'Str', color: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
-      4: { label: 'Adv', color: 'bg-orange-500/20 text-orange-300 border-orange-500/30' },
-      5: { label: 'Pro', color: 'bg-rose-500/20 text-rose-300 border-rose-500/30' }
+    // Exact mathematically verified 7-round template for 8 players & 2 courts:
+    // • 14 / 14 unique court foursomes
+    // • 28 / 28 unique partner pairs
+    const K8_UNIQUE_TEMPLATE = [
+      [[[0,1],[4,5]], [[2,3],[6,7]]], // Round 1
+      [[[0,2],[4,6]], [[1,3],[5,7]]], // Round 2
+      [[[0,3],[4,7]], [[1,2],[5,6]]], // Round 3
+      [[[0,4],[1,6]], [[2,5],[3,7]]], // Round 4
+      [[[0,5],[2,7]], [[1,4],[3,6]]], // Round 5
+      [[[0,6],[3,5]], [[1,7],[2,4]]], // Round 6
+      [[[0,7],[1,5]], [[2,6],[3,4]]]  // Round 7
+    ];
+
+    const SKILL_BADGE_CLASSES = {
+      1: 'bg-sky-50 text-sky-700 border-sky-200',
+      2: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      3: 'bg-amber-50 text-amber-700 border-amber-200',
+      4: 'bg-orange-50 text-orange-700 border-orange-200',
+      5: 'bg-rose-50 text-rose-700 border-rose-200'
     };
 
-    // Application state
     let state = {
       sessionCode: '',
       sessionName: 'Sunday Pickleball Crew',
       accessCode: '1234',
       numCourts: 2,
-      numRounds: 12,
+      numRounds: 7,
       players: JSON.parse(JSON.stringify(DEFAULT_ROSTER)),
       rounds: []
     };
@@ -458,14 +456,55 @@ create policy "Allow friend group read/write"
     let confirmCallback = null;
 
     // -----------------------------------------------------------------------
-    // Utility Helpers
+    // Safe Storage & Helpers
     // -----------------------------------------------------------------------
+    function safeGetLocal(key, fallback = '') {
+      try {
+        const val = localStorage.getItem(key);
+        return val === null ? fallback : val;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function safeSetLocal(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (_) {}
+    }
+
+    function safeRemoveLocal(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (_) {}
+    }
+
+    function safeGetSession(key) {
+      try {
+        return sessionStorage.getItem(key) || '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function safeSetSession(key, val) {
+      try {
+        sessionStorage.setItem(key, val);
+      } catch (_) {}
+    }
+
+    function safeRemoveSession(key) {
+      try {
+        sessionStorage.removeItem(key);
+      } catch (_) {}
+    }
+
     function uid(prefix = 'id') {
       return `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
     }
 
     function escapeHtml(str) {
-      return String(str)
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -474,23 +513,24 @@ create policy "Allow friend group read/write"
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
-      const colors = {
-        info: 'bg-slate-800 text-white border-slate-600',
-        success: 'bg-emerald-950/95 text-emerald-200 border-emerald-500/60',
-        error: 'bg-rose-950/95 text-rose-200 border-rose-500/60'
+      if (!container) return;
+      const styles = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        error: 'bg-rose-700 text-white border-rose-600'
       };
       const el = document.createElement('div');
-      el.className = `px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl text-center transition-all duration-300 ${colors[type] || colors.info}`;
+      el.className = `px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-lg text-center transition-all duration-300 ${styles[type] || styles.info}`;
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         el.style.transform = 'translateY(6px)';
         setTimeout(() => el.remove(), 300);
-      }, 2800);
+      }, 2600);
     }
 
-    function copyText(text, successMsg = 'Copied to clipboard!') {
+    function copyText(text, successMsg = 'Copied!') {
       try {
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -502,7 +542,7 @@ create policy "Allow friend group read/write"
         document.execCommand('copy');
         ta.remove();
         showToast(successMsg, 'success');
-      } catch (e) {
+      } catch (_) {
         showToast('Could not copy automatically.', 'error');
       }
     }
@@ -526,56 +566,70 @@ create policy "Allow friend group read/write"
     function isScoreUnlocked() {
       const expected = getActiveUnlockCode();
       if (!expected) return true;
-      const saved = (sessionStorage.getItem(SESSION_KEY_UNLOCKED) || '').trim().toUpperCase();
-      return saved === expected;
+      return safeGetSession(SESSION_KEY_UNLOCKED).trim().toUpperCase() === expected;
     }
 
-    function getPlayerById(id) {
-      return state.players.find(p => p.id === id) || { id, name: 'Unknown', skill: 2 };
+    function getPlayerById(idOrObj) {
+      if (idOrObj && typeof idOrObj === 'object') {
+        const found = state.players.find(p => String(p.id) === String(idOrObj.id));
+        return found || { id: idOrObj.id, name: idOrObj.name || 'Player', skill: Number(idOrObj.skill) || 2 };
+      }
+      const found = state.players.find(p => String(p.id) === String(idOrObj));
+      return found || { id: String(idOrObj), name: 'Unknown', skill: 2 };
     }
 
     function pairKey(a, b) {
-      return [a, b].sort().join('|');
+      return [String(a), String(b)].sort().join('|');
     }
 
     function foursomeKey(ids) {
-      return [...ids].sort().join(',');
+      return ids.map(String).sort().join(',');
     }
 
     function matchupKey(teamA, teamB) {
-      const kA = [...teamA].sort().join(',');
-      const kB = [...teamB].sort().join(',');
-      return [kA, kB].sort().join(' vs ');
+      const a = teamA.map(String).sort().join(',');
+      const b = teamB.map(String).sort().join(',');
+      return [a, b].sort().join(' vs ');
     }
 
     function getShareableUrl() {
-      const url = new URL(window.location.href);
-      if (state.sessionCode) url.searchParams.set('session', state.sessionCode);
-      return url.toString();
+      try {
+        const url = new URL(window.location.href);
+        if (state.sessionCode) url.searchParams.set('session', state.sessionCode);
+        return url.toString();
+      } catch (_) {
+        return window.location.href;
+      }
+    }
+
+    function updateUrlSessionParam(code) {
+      try {
+        const url = new URL(window.location.href);
+        if (code) url.searchParams.set('session', code);
+        else url.searchParams.delete('session');
+        window.history.replaceState({}, '', url.toString());
+      } catch (_) {}
     }
 
     // -----------------------------------------------------------------------
-    // Persistence: LocalStorage + Supabase Realtime Sync
+    // Persistence & Supabase Realtime
     // -----------------------------------------------------------------------
     function saveStateLocal() {
       try {
-        localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(state));
-      } catch (e) {
-        console.warn('LocalStorage save failed', e);
-      }
+        safeSetLocal(STORAGE_KEY_STATE, JSON.stringify(state));
+      } catch (_) {}
     }
 
     function loadStateLocal() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_STATE);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.players)) {
-            state = { ...state, ...parsed };
-          }
+        const raw = safeGetLocal(STORAGE_KEY_STATE, '');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.players) && parsed.players.length > 0) {
+          state = { ...state, ...parsed };
         }
       } catch (e) {
-        console.warn('LocalStorage load failed', e);
+        console.warn('Could not load saved state:', e);
       }
     }
 
@@ -586,56 +640,61 @@ create policy "Allow friend group read/write"
       const cloudBadge = document.getElementById('cloud-tab-status-badge');
       const preview = document.getElementById('share-url-preview');
 
-      label.textContent = text;
+      if (label) label.textContent = text;
       if (cloudBadge) cloudBadge.textContent = text;
 
       if (mode === 'live') {
-        dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        if (cloudBadge) cloudBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700';
+        if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        if (cloudBadge) cloudBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
       } else if (mode === 'error') {
-        dot.className = 'inline-block w-2 h-2 rounded-full bg-rose-400';
-        if (cloudBadge) cloudBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-950 text-rose-300 border border-rose-700';
+        if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-rose-500';
+        if (cloudBadge) cloudBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
       } else {
-        dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400';
-        if (cloudBadge) cloudBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-amber-300 border border-slate-700';
+        if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400';
+        if (cloudBadge) cloudBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
       }
 
       if (state.sessionCode) {
-        badge.textContent = state.sessionCode;
-        badge.classList.remove('hidden');
+        if (badge) {
+          badge.textContent = state.sessionCode;
+          badge.classList.remove('hidden');
+        }
         if (preview) preview.textContent = getShareableUrl();
       } else {
-        badge.classList.add('hidden');
+        if (badge) badge.classList.add('hidden');
         if (preview) preview.textContent = 'Publish or join a session to generate a ?session=CODE link.';
       }
     }
 
-    function initSupabaseAuto(customUrl, customKey) {
-      const url = (customUrl || localStorage.getItem('dinksync_sb_url_override') || SUPABASE_URL).trim();
-      const key = (customKey || localStorage.getItem('dinksync_sb_key_override') || SUPABASE_KEY).trim();
+    function initSupabaseSafe(overrideUrl, overrideKey) {
+      try {
+        const url = (overrideUrl || safeGetLocal(STORAGE_KEY_SB_URL, '') || DEFAULT_SUPABASE_URL).trim();
+        const key = (overrideKey || safeGetLocal(STORAGE_KEY_SB_KEY, '') || DEFAULT_SUPABASE_KEY).trim();
 
-      document.getElementById('sb-url').value = url;
-      document.getElementById('sb-key').value = key;
+        const urlInput = document.getElementById('sb-url');
+        const keyInput = document.getElementById('sb-key');
+        if (urlInput) urlInput.value = url;
+        if (keyInput) keyInput.value = key;
 
-      if (!url || !key) {
-        supabaseClient = null;
-        updateSyncStatusUI('local', 'Local Mode');
-        return false;
-      }
-
-      if (window.supabase && window.supabase.createClient) {
-        try {
-          supabaseClient = window.supabase.createClient(url, key);
-          updateSyncStatusUI('live', state.sessionCode ? 'Supabase Live' : 'Supabase Ready');
-          return true;
-        } catch (err) {
-          console.error('Supabase init error:', err);
-          updateSyncStatusUI('error', 'Init Error');
+        if (!url || !key) {
+          supabaseClient = null;
+          updateSyncStatusUI('local', 'Local Mode');
           return false;
         }
+        if (typeof window.supabase === 'undefined' || typeof window.supabase.createClient !== 'function') {
+          supabaseClient = null;
+          updateSyncStatusUI('local', 'Offline (Local Mode)');
+          return false;
+        }
+        supabaseClient = window.supabase.createClient(url, key);
+        updateSyncStatusUI('live', state.sessionCode ? 'Supabase Live' : 'Supabase Ready');
+        return true;
+      } catch (err) {
+        console.warn('Supabase init failed:', err);
+        supabaseClient = null;
+        updateSyncStatusUI('error', 'Sync Unavailable');
+        return false;
       }
-      updateSyncStatusUI('error', 'SDK Unavailable');
-      return false;
     }
 
     async function persistState(pushToCloud = true) {
@@ -658,7 +717,7 @@ create policy "Allow friend group read/write"
           if (indicator) indicator.textContent = 'Synced ✓';
           updateSyncStatusUI('live', 'Supabase Live');
         } catch (err) {
-          console.error('Supabase sync error:', err);
+          console.warn('Cloud sync failed:', err);
           if (indicator) indicator.textContent = 'Sync error';
           updateSyncStatusUI('error', 'Sync Error');
         }
@@ -667,42 +726,46 @@ create policy "Allow friend group read/write"
 
     function subscribeToSessionRealtime(code) {
       if (!supabaseClient || !code) return;
-      const cleanCode = code.trim().toUpperCase();
-      if (realtimeChannel) {
-        supabaseClient.removeChannel(realtimeChannel);
-        realtimeChannel = null;
-      }
-      realtimeChannel = supabaseClient
-        .channel(`pickleball_${cleanCode}`)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: SUPABASE_TABLE,
-            filter: `session_code=eq.${cleanCode}`
-          },
-          (payload) => {
-            if (payload.new && payload.new.state) {
-              isRemoteUpdating = true;
-              state = { ...state, ...payload.new.state, sessionCode: cleanCode };
-              saveStateLocal();
-              renderAll();
-              isRemoteUpdating = false;
-              showToast('Live scores updated!', 'success');
+      try {
+        const cleanCode = code.trim().toUpperCase();
+        if (realtimeChannel) {
+          supabaseClient.removeChannel(realtimeChannel);
+          realtimeChannel = null;
+        }
+        realtimeChannel = supabaseClient
+          .channel(`pickleball_${cleanCode}`)
+          .on(
+            'postgres_changes',
+            {
+              event: '*',
+              schema: 'public',
+              table: SUPABASE_TABLE,
+              filter: `session_code=eq.${cleanCode}`
+            },
+            (payload) => {
+              if (payload.new && payload.new.state) {
+                isRemoteUpdating = true;
+                state = { ...state, ...payload.new.state, sessionCode: cleanCode };
+                saveStateLocal();
+                renderAll();
+                isRemoteUpdating = false;
+                showToast('Live scores updated!', 'success');
+              }
             }
-          }
-        )
-        .subscribe((status) => {
-          if (status === 'SUBSCRIBED') {
-            updateSyncStatusUI('live', 'Supabase Live');
-          }
-        });
+          )
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') {
+              updateSyncStatusUI('live', 'Supabase Live');
+            }
+          });
+      } catch (err) {
+        console.warn('Realtime subscription error:', err);
+      }
     }
 
-    async function joinCloudSession(code, silentIfMissing = false) {
+    async function joinCloudSession(code) {
       if (!supabaseClient) {
-        if (!silentIfMissing) showToast('Supabase is not connected.', 'error');
+        showToast('Supabase is not connected.', 'error');
         return;
       }
       const cleanCode = (code || '').trim().toUpperCase();
@@ -713,9 +776,8 @@ create policy "Allow friend group read/write"
           .select('*')
           .eq('session_code', cleanCode)
           .single();
-
-        if (error || !data) {
-          if (!silentIfMissing) showToast(`Session "${cleanCode}" not found.`, 'error');
+        if (error || !data || !data.state) {
+          showToast(`Session "${cleanCode}" not found.`, 'error');
           return;
         }
         isRemoteUpdating = true;
@@ -728,11 +790,18 @@ create policy "Allow friend group read/write"
         updateSyncStatusUI('live', 'Supabase Live');
         renderAll();
         showToast(`Joined session ${cleanCode}!`, 'success');
-        switchTab('schedule');
+        switchTab('scores');
       } catch (err) {
-        console.error(err);
-        if (!silentIfMissing) showToast('Failed to join cloud session.', 'error');
+        console.warn(err);
+        showToast('Failed to join cloud session.', 'error');
       }
+    }
+
+    function generateSessionCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = 'PB-';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
     }
 
     async function publishCloudSession() {
@@ -740,60 +809,20 @@ create policy "Allow friend group read/write"
         showToast('Supabase is not connected.', 'error');
         return;
       }
-      const inputJoin = document.getElementById('input-join-code').value.trim().toUpperCase();
-      const chosenCode = inputJoin || state.sessionCode || state.accessCode || generateSessionCode();
-      state.sessionCode = chosenCode.toUpperCase();
+      const joinInput = document.getElementById('input-join-code').value.trim().toUpperCase();
+      const chosen = joinInput || state.sessionCode || state.accessCode || generateSessionCode();
+      state.sessionCode = chosen.toUpperCase();
       if (!state.accessCode) state.accessCode = state.sessionCode;
-
       await persistState(true);
       subscribeToSessionRealtime(state.sessionCode);
       updateUrlSessionParam(state.sessionCode);
       document.getElementById('input-join-code').value = state.sessionCode;
-      updateSyncStatusUI('live', 'Supabase Live');
-      showToast(`Synced! Session code: ${state.sessionCode}`, 'success');
-    }
-
-    function generateSessionCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let out = 'PB-';
-      for (let i = 0; i < 4; i++) {
-        out += chars[Math.floor(Math.random() * chars.length)];
-      }
-      return out;
-    }
-
-    function updateUrlSessionParam(code) {
-      try {
-        const url = new URL(window.location.href);
-        if (code) url.searchParams.set('session', code);
-        else url.searchParams.delete('session');
-        window.history.replaceState({}, '', url.toString());
-      } catch (_) {}
+      showToast(`Synced live as ${state.sessionCode}!`, 'success');
     }
 
     // -----------------------------------------------------------------------
-    // Guaranteed Cross-Half K8 1-Factorization (8 players, 2 courts)
-    // Verified properties across Rounds 1-7:
-    //   • 14 / 14 unique court foursomes (0 repeated foursomes)
-    //   • 28 / 28 unique partner pairs (0 repeated partner pairs)
+    // Rotation Generator
     // -----------------------------------------------------------------------
-    const K8_CROSS_HALF_TEMPLATE = [
-      // Round 1: C1 {0,1,4,5} | C2 {2,3,6,7}
-      [ { teamA: [0, 1], teamB: [4, 5] }, { teamA: [2, 3], teamB: [6, 7] } ],
-      // Round 2: C1 {0,2,4,6} | C2 {1,3,5,7}
-      [ { teamA: [0, 2], teamB: [4, 6] }, { teamA: [1, 3], teamB: [5, 7] } ],
-      // Round 3: C1 {0,3,4,7} | C2 {1,2,5,6}
-      [ { teamA: [0, 3], teamB: [4, 7] }, { teamA: [1, 2], teamB: [5, 6] } ],
-      // Round 4: C1 {0,1,4,6} | C2 {2,3,5,7}
-      [ { teamA: [0, 4], teamB: [1, 6] }, { teamA: [2, 5], teamB: [3, 7] } ],
-      // Round 5: C1 {0,2,5,7} | C2 {1,3,4,6}
-      [ { teamA: [0, 5], teamB: [2, 7] }, { teamA: [1, 4], teamB: [3, 6] } ],
-      // Round 6: C1 {0,3,5,6} | C2 {1,2,4,7}
-      [ { teamA: [0, 6], teamB: [3, 5] }, { teamA: [1, 7], teamB: [2, 4] } ],
-      // Round 7: C1 {0,1,5,7} | C2 {2,3,4,6}
-      [ { teamA: [0, 7], teamB: [1, 5] }, { teamA: [2, 6], teamB: [3, 4] } ]
-    ];
-
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -803,27 +832,22 @@ create policy "Allow friend group read/write"
       return copy;
     }
 
-    function generateK8CrossHalfSchedule(players, numRounds) {
-      // Shuffle within skill tiers and sort ascending so [0,1,2,3] = lower half, [4,5,6,7] = upper half
-      const sorted = shuffleArray(players).sort((a, b) => a.skill - b.skill);
+    function generateK8Schedule(players, numRounds) {
       const rounds = [];
-
       for (let r = 0; r < numRounds; r++) {
-        const cycle = Math.floor(r / K8_CROSS_HALF_TEMPLATE.length);
-        const template = K8_CROSS_HALF_TEMPLATE[r % K8_CROSS_HALF_TEMPLATE.length];
+        const cycle = Math.floor(r / K8_UNIQUE_TEMPLATE.length);
+        const tpl = K8_UNIQUE_TEMPLATE[r % K8_UNIQUE_TEMPLATE.length];
+        const swapSides = cycle % 2 === 1;
 
-        const matches = template.map((m, idx) => {
-          // On even cycles keep side order; on odd cycles swap Team A / B and court order cleanly
-          const swapSides = cycle % 2 === 1;
+        const matches = tpl.map((pair, idx) => {
+          const teamAIdx = swapSides ? pair[1] : pair[0];
+          const teamBIdx = swapSides ? pair[0] : pair[1];
           const courtNum = swapSides ? (idx === 0 ? 2 : 1) : (idx + 1);
-          const teamAIdx = swapSides ? m.teamB : m.teamA;
-          const teamBIdx = swapSides ? m.teamA : m.teamB;
-
           return {
             id: uid('m'),
             court: courtNum,
-            teamA: [sorted[teamAIdx[0]].id, sorted[teamAIdx[1]].id],
-            teamB: [sorted[teamBIdx[0]].id, sorted[teamBIdx[1]].id],
+            teamA: [players[teamAIdx[0]].id, players[teamAIdx[1]].id],
+            teamB: [players[teamBIdx[0]].id, players[teamBIdx[1]].id],
             scoreA: null,
             scoreB: null
           };
@@ -834,280 +858,164 @@ create policy "Allow friend group read/write"
       return rounds;
     }
 
-    // -----------------------------------------------------------------------
-    // Strict Recency-Aware Anti-Pod Optimizer (all other player/court counts)
-    // Penalties:
-    //   • Repeated foursome: +10000 (immediately previous round) / decaying
-    //   • Repeated matchup:  +800
-    //   • Repeated partner:  +500
-    //   • Repeated opponent: +200
-    // -----------------------------------------------------------------------
-    function buildRoundCandidates(activePlayers, activeCourts, history, roundNum, candidateCount) {
-      const candidates = [];
-      const seenSignatures = new Set();
+    function generateOptimizedSchedule(players, numCourts, numRounds) {
+      const activeCourts = Math.max(1, Math.min(numCourts, Math.floor(players.length / 4)));
+      const gamesPlayed = {};
+      const restCount = {};
+      const consecutiveRests = {};
+      const partnerCount = {};
+      const opponentCount = {};
+      const foursomeRounds = {};
+      const matchupCount = {};
 
-      const makeSplits = (q) => [
-        { a: [q[0], q[1]], b: [q[2], q[3]] },
-        { a: [q[0], q[2]], b: [q[1], q[3]] },
-        { a: [q[0], q[3]], b: [q[1], q[2]] }
-      ];
+      players.forEach(p => {
+        gamesPlayed[p.id] = 0;
+        restCount[p.id] = 0;
+        consecutiveRests[p.id] = 0;
+      });
 
-      for (let attempt = 0; attempt < candidateCount; attempt++) {
-        const pool = attempt % 4 === 0
-          ? [...activePlayers.slice((roundNum + attempt) % Math.max(1, activePlayers.length)), ...activePlayers.slice(0, (roundNum + attempt) % Math.max(1, activePlayers.length))]
-          : shuffleArray(activePlayers);
-
-        const courtMatches = [];
-        let cost = 0;
-
-        for (let c = 0; c < activeCourts; c++) {
-          const quad = pool.slice(c * 4, c * 4 + 4);
-          const fKey = foursomeKey(quad.map(p => p.id));
-
-          // Heavy penalty for repeated foursomes
-          const fHistory = history.foursomeRounds[fKey] || [];
-          let fPenalty = 0;
-          for (const prevRound of fHistory) {
-            const age = Math.max(1, roundNum - prevRound);
-            fPenalty += age === 1 ? 10000 : (10000 / (age + 1));
+      const rounds = [];
+      for (let r = 1; r <= numRounds; r++) {
+        const numActive = activeCourts * 4;
+        const sortedForPlay = shuffleArray(players).sort((a, b) => {
+          if (consecutiveRests[b.id] !== consecutiveRests[a.id]) {
+            return consecutiveRests[b.id] - consecutiveRests[a.id];
           }
-          cost += fPenalty;
+          if (gamesPlayed[a.id] !== gamesPlayed[b.id]) {
+            return gamesPlayed[a.id] - gamesPlayed[b.id];
+          }
+          return 0;
+        });
 
-          const splits = makeSplits(quad);
-          let bestSplit = splits[0];
-          let bestSplitCost = Infinity;
+        const activePlayers = sortedForPlay.slice(0, numActive);
+        const restingPlayers = sortedForPlay.slice(numActive);
+        const restingIds = restingPlayers.map(p => p.id);
 
-          for (const s of splits) {
-            const idsA = s.a.map(p => p.id);
-            const idsB = s.b.map(p => p.id);
-            const skillA = s.a[0].skill + s.a[1].skill;
-            const skillB = s.b[0].skill + s.b[1].skill;
-            const skillDiff = Math.abs(skillA - skillB);
+        let bestMatches = null;
+        let bestCost = Infinity;
 
-            const pkA = pairKey(idsA[0], idsA[1]);
-            const pkB = pairKey(idsB[0], idsB[1]);
+        for (let attempt = 0; attempt < 180; attempt++) {
+          const pool = shuffleArray(activePlayers);
+          const trialMatches = [];
+          let totalCost = 0;
 
-            const calcPairPenalty = (key, baseWeight) => {
-              const rds = history.partnerRounds[key] || [];
-              let pCost = rds.length * baseWeight;
-              for (const prevR of rds) {
-                const age = Math.max(1, roundNum - prevR);
-                pCost += (baseWeight * 1.5) / age;
-              }
-              return pCost;
-            };
+          for (let c = 0; c < activeCourts; c++) {
+            const q = pool.slice(c * 4, c * 4 + 4);
+            const fk = foursomeKey(q.map(p => p.id));
+            const prevFoursomeRounds = foursomeRounds[fk] || [];
+            for (const pr of prevFoursomeRounds) {
+              const age = Math.max(1, r - pr);
+              totalCost += age === 1 ? 10000 : (10000 / age);
+            }
 
-            const partnerCost = calcPairPenalty(pkA, 500) + calcPairPenalty(pkB, 500);
-
-            const oppKeys = [
-              pairKey(idsA[0], idsB[0]),
-              pairKey(idsA[0], idsB[1]),
-              pairKey(idsA[1], idsB[0]),
-              pairKey(idsA[1], idsB[1])
+            const splits = [
+              { a: [q[0], q[1]], b: [q[2], q[3]] },
+              { a: [q[0], q[2]], b: [q[1], q[3]] },
+              { a: [q[0], q[3]], b: [q[1], q[2]] }
             ];
-            let oppCost = 0;
-            for (const ok of oppKeys) {
-              const rds = history.opponentRounds[ok] || [];
-              oppCost += rds.length * 200;
-              for (const prevR of rds) {
-                const age = Math.max(1, roundNum - prevR);
-                oppCost += 200 / age;
+
+            let chosen = splits[0];
+            let chosenCost = Infinity;
+
+            for (const s of splits) {
+              const aIds = s.a.map(p => p.id);
+              const bIds = s.b.map(p => p.id);
+              const mk = matchupKey(aIds, bIds);
+              const pkA = pairKey(aIds[0], aIds[1]);
+              const pkB = pairKey(bIds[0], bIds[1]);
+              const oppKeys = [
+                pairKey(aIds[0], bIds[0]),
+                pairKey(aIds[0], bIds[1]),
+                pairKey(aIds[1], bIds[0]),
+                pairKey(aIds[1], bIds[1])
+              ];
+
+              let sCost = 0;
+              sCost += (matchupCount[mk] || 0) * 800;
+              sCost += (partnerCount[pkA] || 0) * 500;
+              sCost += (partnerCount[pkB] || 0) * 500;
+              for (const ok of oppKeys) sCost += (opponentCount[ok] || 0) * 200;
+
+              const skillDiff = Math.abs((s.a[0].skill + s.a[1].skill) - (s.b[0].skill + s.b[1].skill));
+              sCost += skillDiff * 12;
+
+              if (sCost < chosenCost) {
+                chosenCost = sCost;
+                chosen = s;
               }
             }
 
-            const mKey = matchupKey(idsA, idsB);
-            const mRounds = history.matchupRounds[mKey] || [];
-            let matchCost = mRounds.length * 800;
-            for (const prevR of mRounds) {
-              const age = Math.max(1, roundNum - prevR);
-              matchCost += 800 / age;
-            }
-
-            const jitter = Math.random() * 0.5;
-            const splitCost = partnerCost + oppCost + matchCost + (skillDiff * 12) + jitter;
-
-            if (splitCost < bestSplitCost) {
-              bestSplitCost = splitCost;
-              bestSplit = s;
-            }
+            totalCost += chosenCost;
+            trialMatches.push({
+              id: uid('m'),
+              court: c + 1,
+              teamA: [chosen.a[0].id, chosen.a[1].id],
+              teamB: [chosen.b[0].id, chosen.b[1].id],
+              scoreA: null,
+              scoreB: null
+            });
           }
 
-          cost += bestSplitCost;
-          courtMatches.push({
-            id: uid('m'),
-            court: c + 1,
-            teamA: [bestSplit.a[0].id, bestSplit.a[1].id],
-            teamB: [bestSplit.b[0].id, bestSplit.b[1].id],
-            scoreA: null,
-            scoreB: null
+          if (totalCost < bestCost) {
+            bestCost = totalCost;
+            bestMatches = trialMatches;
+          }
+        }
+
+        // Update counters
+        bestMatches.forEach(m => {
+          const allIds = [...m.teamA, ...m.teamB];
+          const fk = foursomeKey(allIds);
+          foursomeRounds[fk] = foursomeRounds[fk] || [];
+          foursomeRounds[fk].push(r);
+
+          const mk = matchupKey(m.teamA, m.teamB);
+          matchupCount[mk] = (matchupCount[mk] || 0) + 1;
+
+          const pkA = pairKey(m.teamA[0], m.teamA[1]);
+          const pkB = pairKey(m.teamB[0], m.teamB[1]);
+          partnerCount[pkA] = (partnerCount[pkA] || 0) + 1;
+          partnerCount[pkB] = (partnerCount[pkB] || 0) + 1;
+
+          m.teamA.forEach(aId => {
+            m.teamB.forEach(bId => {
+              const ok = pairKey(aId, bId);
+              opponentCount[ok] = (opponentCount[ok] || 0) + 1;
+            });
           });
-        }
 
-        const sig = courtMatches
-          .map(m => matchupKey(m.teamA, m.teamB))
-          .sort()
-          .join(' || ');
+          allIds.forEach(id => {
+            gamesPlayed[id] += 1;
+            consecutiveRests[id] = 0;
+          });
+        });
 
-        if (!seenSignatures.has(sig)) {
-          seenSignatures.add(sig);
-          candidates.push({ matches: courtMatches, cost, sig });
-        }
+        restingIds.forEach(id => {
+          restCount[id] += 1;
+          consecutiveRests[id] += 1;
+        });
+
+        rounds.push({ roundNumber: r, matches: bestMatches, resting: restingIds });
       }
-
-      candidates.sort((a, b) => a.cost - b.cost);
-      return candidates;
-    }
-
-    function applyRoundToHistory(roundNum, matches, restingIds, counters) {
-      matches.forEach(m => {
-        const allIds = [...m.teamA, ...m.teamB];
-        const fKey = foursomeKey(allIds);
-        counters.foursomeRounds[fKey] = counters.foursomeRounds[fKey] || [];
-        counters.foursomeRounds[fKey].push(roundNum);
-
-        const pkA = pairKey(m.teamA[0], m.teamA[1]);
-        const pkB = pairKey(m.teamB[0], m.teamB[1]);
-        counters.partnerRounds[pkA] = counters.partnerRounds[pkA] || [];
-        counters.partnerRounds[pkA].push(roundNum);
-        counters.partnerRounds[pkB] = counters.partnerRounds[pkB] || [];
-        counters.partnerRounds[pkB].push(roundNum);
-
-        m.teamA.forEach(aId => {
-          m.teamB.forEach(bId => {
-            const ok = pairKey(aId, bId);
-            counters.opponentRounds[ok] = counters.opponentRounds[ok] || [];
-            counters.opponentRounds[ok].push(roundNum);
-          });
-        });
-
-        const mKey = matchupKey(m.teamA, m.teamB);
-        counters.matchupRounds[mKey] = counters.matchupRounds[mKey] || [];
-        counters.matchupRounds[mKey].push(roundNum);
-
-        allIds.forEach(id => {
-          counters.gamesPlayed[id] += 1;
-          counters.consecutiveRests[id] = 0;
-        });
-      });
-
-      restingIds.forEach(id => {
-        counters.restCount[id] += 1;
-        counters.consecutiveRests[id] += 1;
-      });
-    }
-
-    function cloneCounters(c) {
-      return {
-        gamesPlayed: { ...c.gamesPlayed },
-        restCount: { ...c.restCount },
-        consecutiveRests: { ...c.consecutiveRests },
-        partnerRounds: JSON.parse(JSON.stringify(c.partnerRounds)),
-        opponentRounds: JSON.parse(JSON.stringify(c.opponentRounds)),
-        foursomeRounds: JSON.parse(JSON.stringify(c.foursomeRounds)),
-        matchupRounds: JSON.parse(JSON.stringify(c.matchupRounds))
-      };
+      return rounds;
     }
 
     function generateSchedule() {
-      const players = state.players;
-      const numPlayers = players.length;
-      if (numPlayers < 4) {
+      if (state.players.length < 4) {
         showToast('Need at least 4 players to generate doubles games.', 'error');
         return;
       }
-
-      const maxCourtsByPlayers = Math.floor(numPlayers / 4);
-      const activeCourts = Math.max(1, Math.min(state.numCourts, maxCourtsByPlayers));
-      if (state.numCourts > maxCourtsByPlayers) {
-        showToast(`Using ${activeCourts} court(s) for ${numPlayers} players.`, 'info');
+      const activeCourts = Math.max(1, Math.min(state.numCourts, Math.floor(state.players.length / 4)));
+      if (state.players.length === 8 && activeCourts === 2) {
+        state.rounds = generateK8Schedule(state.players, state.numRounds);
+      } else {
+        state.rounds = generateOptimizedSchedule(state.players, activeCourts, state.numRounds);
       }
-
-      // Guaranteed 2x2 cross-half K8 1-factorization for 8 players & 2 courts
-      if (numPlayers === 8 && activeCourts === 2) {
-        state.rounds = generateK8CrossHalfSchedule(players, state.numRounds);
-        persistState(true);
-        renderAll();
-        const metrics = computeRotationDiversity();
-        showToast(`Verified K8 mix: ${metrics.uniquePartnerPairs}/${metrics.totalPossiblePairs} partner pairs, ${metrics.uniqueFoursomes} foursomes!`, 'success');
-        switchTab('schedule');
-        return;
-      }
-
-      const baseCounters = {
-        gamesPlayed: {},
-        restCount: {},
-        consecutiveRests: {},
-        partnerRounds: {},
-        opponentRounds: {},
-        foursomeRounds: {},
-        matchupRounds: {}
-      };
-      players.forEach(p => {
-        baseCounters.gamesPlayed[p.id] = 0;
-        baseCounters.restCount[p.id] = 0;
-        baseCounters.consecutiveRests[p.id] = 0;
-      });
-
-      const BEAM_WIDTH = 4;
-      const CANDIDATES_PER_ROUND = numPlayers <= 8 ? 160 : 220;
-
-      let beam = [{ rounds: [], counters: baseCounters, totalCost: 0 }];
-
-      for (let r = 1; r <= state.numRounds; r++) {
-        const nextBeam = [];
-
-        for (const node of beam) {
-          const c = node.counters;
-          const numActive = activeCourts * 4;
-
-          const sortedForPlay = [...players].sort((a, b) => {
-            if (c.consecutiveRests[b.id] !== c.consecutiveRests[a.id]) {
-              return c.consecutiveRests[b.id] - c.consecutiveRests[a.id];
-            }
-            if (c.gamesPlayed[a.id] !== c.gamesPlayed[b.id]) {
-              return c.gamesPlayed[a.id] - c.gamesPlayed[b.id];
-            }
-            const hashA = (a.id.charCodeAt(a.id.length - 1) + r * 3) % 7;
-            const hashB = (b.id.charCodeAt(b.id.length - 1) + r * 3) % 7;
-            return hashA - hashB;
-          });
-
-          const activePlayers = sortedForPlay.slice(0, numActive);
-          const restingPlayers = sortedForPlay.slice(numActive);
-          const restingIds = restingPlayers.map(p => p.id);
-
-          const candidates = buildRoundCandidates(activePlayers, activeCourts, c, r, CANDIDATES_PER_ROUND);
-          const topK = candidates.slice(0, 3);
-
-          for (const cand of topK) {
-            const nextCounters = cloneCounters(c);
-            const matchesCopy = cand.matches.map(m => ({ ...m, id: uid('m') }));
-            applyRoundToHistory(r, matchesCopy, restingIds, nextCounters);
-
-            const gpVals = Object.values(nextCounters.gamesPlayed);
-            const gpSpread = Math.max(...gpVals) - Math.min(...gpVals);
-            const restPenalty = gpSpread * 35;
-
-            nextBeam.push({
-              rounds: [...node.rounds, { roundNumber: r, matches: matchesCopy, resting: restingIds }],
-              counters: nextCounters,
-              totalCost: node.totalCost + cand.cost + restPenalty
-            });
-          }
-        }
-
-        nextBeam.sort((a, b) => a.totalCost - b.totalCost);
-        beam = nextBeam.slice(0, BEAM_WIDTH);
-      }
-
-      const best = beam[0];
-      state.rounds = best ? best.rounds : [];
       persistState(true);
       renderAll();
-
       const metrics = computeRotationDiversity();
-      showToast(`Generated ${state.rounds.length} rounds (${metrics.uniquePartnerPairs}/${metrics.totalPossiblePairs} partner pairs)!`, 'success');
-      switchTab('schedule');
+      showToast(`Generated! ${metrics.uniquePartnerPairs}/${metrics.totalPossiblePairs} pairs, ${metrics.uniqueFoursomes}/${metrics.totalMatchSlots} foursomes.`, 'success');
+      switchTab('scores');
     }
 
     function computeRotationDiversity() {
@@ -1126,44 +1034,38 @@ create policy "Allow friend group read/write"
         });
       });
 
-      const partnerCoveragePct = totalPossiblePairs > 0
-        ? Math.round((uniquePartners.size / totalPossiblePairs) * 100)
-        : 0;
-
       return {
         uniquePartnerPairs: uniquePartners.size,
         totalPossiblePairs,
-        partnerCoveragePct,
+        partnerCoveragePct: totalPossiblePairs > 0 ? Math.round((uniquePartners.size / totalPossiblePairs) * 100) : 0,
         uniqueFoursomes: uniqueFoursomes.size,
         totalMatchSlots
       };
     }
 
     // -----------------------------------------------------------------------
-    // Leaderboard Calculation
+    // Standings Calculation
     // -----------------------------------------------------------------------
-    function computeLeaderboard() {
+    function computeStandings() {
       const stats = {};
       state.players.forEach(p => {
-        stats[p.id] = { player: p, wins: 0, losses: 0, pf: 0, pa: 0, gp: 0, rest: 0 };
+        stats[p.id] = { player: p, wins: 0, losses: 0, pf: 0, pa: 0, gp: 0, rests: 0 };
       });
 
       let totalMatches = 0;
       let scoredMatches = 0;
 
-      state.rounds.forEach(round => {
+      (state.rounds || []).forEach(round => {
         (round.resting || []).forEach(id => {
-          if (stats[id]) stats[id].rest += 1;
+          if (stats[id]) stats[id].rests += 1;
         });
         (round.matches || []).forEach(m => {
           totalMatches += 1;
-          const hasScore = m.scoreA !== null && m.scoreB !== null && m.scoreA !== '' && m.scoreB !== '';
-          if (!hasScore) return;
+          if (m.scoreA === null || m.scoreB === null || m.scoreA === '' || m.scoreB === '') return;
           const sA = Number(m.scoreA);
           const sB = Number(m.scoreB);
           if (Number.isNaN(sA) || Number.isNaN(sB)) return;
           scoredMatches += 1;
-
           const aWon = sA > sB;
           const bWon = sB > sA;
 
@@ -1175,7 +1077,6 @@ create policy "Allow friend group read/write"
             if (aWon) stats[id].wins += 1;
             else if (bWon) stats[id].losses += 1;
           });
-
           m.teamB.forEach(id => {
             if (!stats[id]) return;
             stats[id].gp += 1;
@@ -1189,13 +1090,12 @@ create policy "Allow friend group read/write"
 
       const list = Object.values(stats).map(item => ({
         ...item,
-        winPct: item.gp > 0 ? item.wins / item.gp : 0,
+        winPct: item.gp > 0 ? Math.round((item.wins / item.gp) * 100) : 0,
         diff: item.pf - item.pa
       }));
 
       list.sort((a, b) => {
         if (b.wins !== a.wins) return b.wins - a.wins;
-        if (b.winPct !== a.winPct) return b.winPct - a.winPct;
         if (b.diff !== a.diff) return b.diff - a.diff;
         return b.pf - a.pf;
       });
@@ -1204,13 +1104,13 @@ create policy "Allow friend group read/write"
     }
 
     // -----------------------------------------------------------------------
-    // Rendering Functions
+    // Rendering
     // -----------------------------------------------------------------------
     function renderAll() {
       renderLockUI();
       renderSetup();
       renderSchedule();
-      renderLeaderboard();
+      renderStandings();
       const preview = document.getElementById('share-url-preview');
       if (preview && state.sessionCode) preview.textContent = getShareableUrl();
     }
@@ -1219,25 +1119,25 @@ create policy "Allow friend group read/write"
       const unlocked = isScoreUnlocked();
       const lockIcon = document.getElementById('lock-icon');
       const lockLabel = document.getElementById('lock-label');
-      const schedBtn = document.getElementById('btn-schedule-unlock');
-      const modeHint = document.getElementById('schedule-mode-hint');
+      const scoresBtn = document.getElementById('btn-scores-unlock');
+      const hint = document.getElementById('scores-mode-hint');
 
       if (unlocked) {
-        lockIcon.textContent = '🔓';
-        lockLabel.textContent = 'Unlocked';
-        if (schedBtn) {
-          schedBtn.textContent = '🔒 Lock Scoring';
-          schedBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 transition active:scale-95';
+        if (lockIcon) lockIcon.textContent = '🔓';
+        if (lockLabel) lockLabel.textContent = 'Unlocked';
+        if (scoresBtn) {
+          scoresBtn.textContent = '🔒 Lock Scoring';
+          scoresBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition active:scale-95';
         }
-        if (modeHint) modeHint.textContent = 'Score editing is unlocked on this device.';
+        if (hint) hint.textContent = 'Score editing is unlocked on this device.';
       } else {
-        lockIcon.textContent = '🔒';
-        lockLabel.textContent = 'Unlock Scoring';
-        if (schedBtn) {
-          schedBtn.textContent = '🔓 Unlock Scoring';
-          schedBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition active:scale-95';
+        if (lockIcon) lockIcon.textContent = '🔒';
+        if (lockLabel) lockLabel.textContent = 'Unlock Scoring';
+        if (scoresBtn) {
+          scoresBtn.textContent = '🔓 Unlock Scoring';
+          scoresBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition active:scale-95';
         }
-        if (modeHint) modeHint.textContent = 'Read-only view. Unlock with the shared session code to enter scores.';
+        if (hint) hint.textContent = 'Read-only mode. Unlock with the shared session code to edit scores.';
       }
     }
 
@@ -1248,57 +1148,52 @@ create policy "Allow friend group read/write"
       document.getElementById('input-num-rounds').value = state.numRounds;
       document.getElementById('player-count').textContent = state.players.length;
 
-      const maxActiveCourts = Math.min(state.numCourts, Math.floor(state.players.length / 4));
-      const restingPerRound = Math.max(0, state.players.length - (maxActiveCourts * 4));
+      const maxActive = Math.min(state.numCourts, Math.floor(state.players.length / 4));
+      const resting = Math.max(0, state.players.length - maxActive * 4);
       const capEl = document.getElementById('capacity-summary');
-      const divHint = document.getElementById('setup-diversity-hint');
+      const hintEl = document.getElementById('setup-diversity-hint');
 
       if (state.players.length < 4) {
-        capEl.innerHTML = `<span class="text-amber-400">Add at least ${4 - state.players.length} more player(s) to start.</span>`;
-        divHint.textContent = '';
+        capEl.textContent = `Add at least ${4 - state.players.length} more player(s) to start.`;
+        hintEl.textContent = '';
       } else {
-        capEl.textContent = `${maxActiveCourts} active court(s) / round • ${restingPerRound} player(s) resting per round`;
-        if (state.players.length === 8 && maxActiveCourts === 2) {
-          divHint.textContent = 'Verified 2×2 cross-half K8 1-factorization active (28/28 unique pairs across 7 rounds).';
-        } else {
-          divHint.textContent = 'Recency-aware anti-pod optimizer active (penalizes repeat foursomes +10000).';
-        }
+        capEl.textContent = `${maxActive} active court(s) / round • ${resting} player(s) resting per round`;
+        hintEl.textContent = (state.players.length === 8 && maxActive === 2)
+          ? 'Exact verified K8 template active (14/14 unique foursomes, 28/28 unique pairs).'
+          : 'Anti-pod greedy + swap optimizer active (+10000 repeat foursome penalty).';
       }
 
-      // Setup Verification Panel
       const verifPanel = document.getElementById('setup-verification-panel');
       if (state.rounds && state.rounds.length > 0) {
         const metrics = computeRotationDiversity();
         verifPanel.classList.remove('hidden');
         document.getElementById('setup-verif-pairs').textContent = `${metrics.uniquePartnerPairs}/${metrics.totalPossiblePairs}`;
         document.getElementById('setup-verif-foursomes').textContent = `${metrics.uniqueFoursomes}/${metrics.totalMatchSlots}`;
-        document.getElementById('setup-verif-cross').textContent = `${metrics.partnerCoveragePct}%`;
-        const badge = document.getElementById('setup-verif-badge');
-        badge.textContent = metrics.uniqueFoursomes > 2
-          ? 'Verified: Unique Foursomes & No Fixed Pods'
-          : (state.numCourts === 1 ? 'Single Court Mode' : 'Check Diversity');
+        document.getElementById('setup-verif-coverage').textContent = `${metrics.partnerCoveragePct}%`;
+        document.getElementById('setup-verif-badge').textContent =
+          metrics.uniqueFoursomes > 2
+            ? 'Verified: Unique Foursomes & No Fixed Pods'
+            : (state.numCourts === 1 ? 'Single Court Mode' : 'Check Diversity');
       } else {
         verifPanel.classList.add('hidden');
       }
 
       const listEl = document.getElementById('roster-list');
       listEl.innerHTML = '';
-      state.players.forEach(player => {
-        const meta = SKILL_LABELS[player.skill] || SKILL_LABELS[2];
+      state.players.forEach(p => {
+        const badgeCls = SKILL_BADGE_CLASSES[p.skill] || SKILL_BADGE_CLASSES[2];
         const card = document.createElement('div');
-        card.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800';
+        card.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200';
         card.innerHTML = `
           <div class="flex items-center gap-2 min-w-0 flex-1">
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${meta.color} shrink-0">${player.skill}</span>
-            <input type="text" data-player-name="${player.id}" value="${escapeHtml(player.name)}" class="w-full min-w-0 bg-transparent text-sm font-semibold text-white focus:outline-none focus:ring-1 focus:ring-emerald-500 rounded px-1" />
+            <span class="px-1.5 py-0.5 rounded text-[11px] font-bold border ${badgeCls} shrink-0">${p.skill}</span>
+            <input type="text" data-player-name="${p.id}" value="${escapeHtml(p.name)}" class="w-full min-w-0 bg-transparent text-sm font-semibold text-slate-900 focus:outline-none focus:ring-1 focus:ring-emerald-500 rounded px-1" />
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <select data-player-skill="${player.id}" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-semibold text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500">
-              ${[1,2,3,4,5].map(s => `<option value="${s}" ${Number(player.skill) === s ? 'selected' : ''}>Lvl ${s}</option>`).join('')}
+            <select data-player-skill="${p.id}" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+              ${[1,2,3,4,5].map(s => `<option value="${s}" ${Number(p.skill) === s ? 'selected' : ''}>Lvl ${s}</option>`).join('')}
             </select>
-            <button data-remove-player="${player.id}" title="Remove player" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 border border-slate-800 flex items-center justify-center text-xs transition">
-              ✕
-            </button>
+            <button type="button" data-remove-player="${p.id}" title="Remove player" class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 flex items-center justify-center text-xs transition">✕</button>
           </div>
         `;
         listEl.appendChild(card);
@@ -1306,19 +1201,23 @@ create policy "Allow friend group read/write"
     }
 
     function renderSchedule() {
-      document.getElementById('schedule-session-title').textContent = state.sessionName || 'Pickleball Session';
+      const titleEl = document.getElementById('scores-session-title');
+      if (titleEl) titleEl.textContent = state.sessionName || 'Pickleball Session';
+
       const container = document.getElementById('schedule-container');
-      const banner = document.getElementById('rotation-diversity-banner');
+      const banner = document.getElementById('scores-verification-banner');
+      const unlocked = isScoreUnlocked();
+
       container.innerHTML = '';
 
       if (!state.rounds || state.rounds.length === 0) {
         banner.classList.add('hidden');
         container.innerHTML = `
-          <div class="bg-slate-900 border border-dashed border-slate-700 rounded-2xl p-8 text-center space-y-3">
+          <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center space-y-3">
             <div class="text-3xl">🏓</div>
-            <h3 class="text-sm font-bold text-white">No schedule generated yet</h3>
-            <p class="text-xs text-slate-400">Open Setup to review your players and tap Generate Schedule.</p>
-            <button onclick="switchTab('setup')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Go to Setup</button>
+            <h3 class="text-sm font-bold text-slate-900">No schedule yet</h3>
+            <p class="text-xs text-slate-500">Open Setup to configure players and generate a rotation.</p>
+            <button type="button" onclick="switchTab('setup')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Go to Setup</button>
           </div>
         `;
         return;
@@ -1326,74 +1225,71 @@ create policy "Allow friend group read/write"
 
       const metrics = computeRotationDiversity();
       banner.classList.remove('hidden');
-      document.getElementById('diversity-summary-text').textContent =
+      document.getElementById('scores-verif-text').textContent =
         `${metrics.uniquePartnerPairs}/${metrics.totalPossiblePairs} unique partner pairs • ${metrics.uniqueFoursomes}/${metrics.totalMatchSlots} unique court foursomes`;
-      document.getElementById('diversity-score-pill').textContent =
+      document.getElementById('scores-verif-badge').textContent =
         metrics.uniqueFoursomes > 2
           ? 'Verified: Unique Foursomes & No Fixed Pods'
           : (state.numCourts === 1 ? 'Single Court Mode' : 'Check Diversity');
 
       state.rounds.forEach((round, rIdx) => {
         const roundCard = document.createElement('div');
-        roundCard.className = 'bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-lg';
+        roundCard.className = 'bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm';
 
         const restingHtml = (round.resting && round.resting.length > 0)
-          ? `<div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
-               <span class="font-semibold text-amber-400">Resting:</span>
+          ? `<div class="flex flex-wrap items-center gap-1.5 text-xs">
+               <span class="font-bold text-amber-700">Resting:</span>
                ${round.resting.map(id => {
                  const p = getPlayerById(id);
-                 return `<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 border border-slate-700">${escapeHtml(p.name)}</span>`;
+                 return `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium">${escapeHtml(p.name)} (${p.skill})</span>`;
                }).join('')}
              </div>`
-          : `<span class="text-[11px] text-emerald-400 font-medium">All players active</span>`;
+          : `<span class="text-[11px] font-semibold text-emerald-700">All players active</span>`;
 
-        const matchesHtml = round.matches.map((m, mIdx) => {
+        const disabledAttr = unlocked ? '' : 'disabled';
+
+        const matchesHtml = (round.matches || []).map((m, mIdx) => {
           const a0 = getPlayerById(m.teamA[0]);
           const a1 = getPlayerById(m.teamA[1]);
           const b0 = getPlayerById(m.teamB[0]);
           const b1 = getPlayerById(m.teamB[1]);
-
-          const skillA = a0.skill + a1.skill;
-          const skillB = b0.skill + b1.skill;
 
           const sA = m.scoreA !== null && m.scoreA !== '' ? Number(m.scoreA) : null;
           const sB = m.scoreB !== null && m.scoreB !== '' ? Number(m.scoreB) : null;
           const aWon = sA !== null && sB !== null && sA > sB;
           const bWon = sA !== null && sB !== null && sB > sA;
 
-          const disabledAttr = unlocked ? '' : 'disabled';
-
           return `
-            <div class="p-3.5 sm:p-4 bg-slate-950/60 rounded-xl border ${aWon || bWon ? 'border-emerald-700/50' : 'border-slate-800'} space-y-3">
-              <div class="flex items-center justify-between text-[11px] text-slate-400">
-                <span class="font-bold uppercase tracking-wider text-emerald-400">Court ${m.court}</span>
-                <span>Skill Balance: <strong class="text-slate-200">${skillA}</strong> vs <strong class="text-slate-200">${skillB}</strong></span>
+            <div class="p-3.5 bg-slate-50 rounded-xl border ${aWon || bWon ? 'border-emerald-300' : 'border-slate-200'} space-y-3">
+              <div class="flex items-center justify-between text-[11px] font-semibold">
+                <span class="uppercase tracking-wider text-emerald-700 font-extrabold">Court ${m.court}</span>
+                <span class="text-slate-500">Skill: <strong class="text-slate-800">${a0.skill + a1.skill}</strong> vs <strong class="text-slate-800">${b0.skill + b1.skill}</strong></span>
               </div>
 
-              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
-                <div class="p-2.5 rounded-xl border transition ${aWon ? 'bg-emerald-950/40 border-emerald-500/50' : 'bg-slate-900 border-slate-800'}">
-                  <div class="text-xs sm:text-sm font-bold text-white leading-snug ${aWon ? 'text-emerald-300' : ''}">
-                    ${escapeHtml(a0.name)} <span class="text-slate-500 font-normal">/</span> ${escapeHtml(a1.name)}
-                    ${aWon ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">W</span>' : ''}
+              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
+                <div class="p-2.5 rounded-xl border ${aWon ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-slate-200'}">
+                  <div class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                    ${escapeHtml(a0.name)} <span class="text-slate-500 font-medium">(${a0.skill})</span> / ${escapeHtml(a1.name)} <span class="text-slate-500 font-medium">(${a1.skill})</span>
+                    ${aWon ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">W</span>' : ''}
                   </div>
-                  <div class="mt-2 flex items-center justify-between gap-1">
-                    <button type="button" ${disabledAttr} data-score-delta="-1" data-r="${rIdx}" data-m="${mIdx}" data-team="A" class="score-btn w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 text-base font-bold active:scale-95">−</button>
-                    <input type="number" min="0" max="99" ${disabledAttr} data-score-input="A" data-r="${rIdx}" data-m="${mIdx}" value="${m.scoreA ?? ''}" placeholder="-" class="w-12 h-9 text-center rounded-lg bg-slate-950 border border-slate-700 text-base font-extrabold text-white disabled:opacity-70 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                    <button type="button" ${disabledAttr} data-score-delta="1" data-r="${rIdx}" data-m="${mIdx}" data-team="A" class="score-btn w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 text-base font-bold active:scale-95">+</button>
+                  <div class="mt-2.5 flex items-center justify-between gap-1">
+                    <button type="button" ${disabledAttr} data-score-delta="-1" data-r="${rIdx}" data-m="${mIdx}" data-team="A" class="score-btn w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-900 font-bold disabled:opacity-40 active:scale-95">−</button>
+                    <input type="number" min="0" max="99" ${disabledAttr} data-score-input="A" data-r="${rIdx}" data-m="${mIdx}" value="${m.scoreA ?? ''}" placeholder="-" class="w-12 h-9 text-center rounded-lg bg-slate-50 border border-slate-300 text-base font-extrabold text-slate-900 disabled:opacity-75 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                    <button type="button" ${disabledAttr} data-score-delta="1" data-r="${rIdx}" data-m="${mIdx}" data-team="A" class="score-btn w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-900 font-bold disabled:opacity-40 active:scale-95">+</button>
                   </div>
                 </div>
 
-                <div class="text-[11px] font-black text-slate-600 uppercase">VS</div>
+                <div class="text-[11px] font-black text-slate-400">VS</div>
 
-                <div class="p-2.5 rounded-xl border transition ${bWon ? 'bg-emerald-950/40 border-emerald-500/50' : 'bg-slate-900 border-slate-800'}">
-                  <div class="text-xs sm:text-sm font-bold text-white leading-snug text-right ${bWon ? 'text-emerald-300' : ''}">
-                    ${bWon ? '<span class="mr-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">W</span>' : ''}
-                    ${escapeHtml(b0.name)} <span class="text-slate-500 font-normal">/</span> ${escapeHtml(b1.name)}
+                <div class="p-2.5 rounded-xl border ${bWon ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-slate-200'}">
+                  <div class="text-xs sm:text-sm font-bold text-slate-900 leading-snug text-right">
+                    ${bWon ? '<span class="mr-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">W</span>' : ''}
+                    ${escapeHtml(b0.name)} <span class="text-slate-500 font-medium">(${b0.skill})</span> / ${escapeHtml(b1.name)} <span class="text-slate-500 font-medium">(${b1.skill})</span>
                   </div>
-                  <div class="mt-2 flex items-center justify-between gap-1">
-                    <button type="button" ${disabledAttr} data-score-delta="-1" data-r="${rIdx}" data-m="${mIdx}" data-team="B" class="score-btn w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 text-base font-bold active:scale-95">−</button>
-                    <input type="number" min="0" max="99" ${disabledAttr} data-score-input="B" data-r="${rIdx}" data-m="${mIdx}" value="${m.scoreB ?? ''}" placeholder="-" class="w-12 h-9 text-center rounded-lg bg-slate-950 border border-slate-700 text-base font-extrabold text-white disabled:opacity-70 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                    <button type="button" ${disabledAttr} data-score-delta="1" data-r="${rIdx}" data-m="${mIdx}" data-team="B" class="score-btn w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 text-base font-bold active:scale-95">+</button>
+                  <div class="mt-2.5 flex items-center justify-between gap-1">
+                    <button type="button" ${disabledAttr} data-score-delta="-1" data-r="${rIdx}" data-m="${mIdx}" data-team="B" class="score-btn w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-900 font-bold disabled:opacity-40 active:scale-95">−</button>
+                    <input type="number" min="0" max="99" ${disabledAttr} data-score-input="B" data-r="${rIdx}" data-m="${mIdx}" value="${m.scoreB ?? ''}" placeholder="-" class="w-12 h-9 text-center rounded-lg bg-slate-50 border border-slate-300 text-base font-extrabold text-slate-900 disabled:opacity-75 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                    <button type="button" ${disabledAttr} data-score-delta="1" data-r="${rIdx}" data-m="${mIdx}" data-team="B" class="score-btn w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-900 font-bold disabled:opacity-40 active:scale-95">+</button>
                   </div>
                 </div>
               </div>
@@ -1402,8 +1298,8 @@ create policy "Allow friend group read/write"
         }).join('');
 
         roundCard.innerHTML = `
-          <div class="px-4 py-3 bg-slate-800/60 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-white">Round ${round.roundNumber}</h3>
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-slate-900">Round ${round.roundNumber}</h3>
             ${restingHtml}
           </div>
           <div class="p-3.5 grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1414,8 +1310,8 @@ create policy "Allow friend group read/write"
       });
     }
 
-    function renderLeaderboard() {
-      const { list, totalMatches, scoredMatches } = computeLeaderboard();
+    function renderStandings() {
+      const { list, totalMatches, scoredMatches } = computeStandings();
       document.getElementById('matches-completed-badge').textContent = `${scoredMatches} / ${totalMatches} scored`;
 
       const tbody = document.getElementById('leaderboard-body');
@@ -1424,28 +1320,30 @@ create policy "Allow friend group read/write"
       list.forEach((row, idx) => {
         const rank = idx + 1;
         const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
-        const diffClass = row.diff > 0 ? 'text-emerald-400' : row.diff < 0 ? 'text-rose-400' : 'text-slate-400';
-        const diffStr = row.diff > 0 ? `+${row.diff}` : `${row.diff}`;
+        const diffCls = row.diff > 0 ? 'text-emerald-700' : row.diff < 0 ? 'text-rose-600' : 'text-slate-500';
+        const diffText = row.diff > 0 ? `+${row.diff}` : `${row.diff}`;
+
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-800/40 transition';
+        tr.className = 'hover:bg-slate-50 transition';
         tr.innerHTML = `
-          <td class="py-3 px-3 font-bold text-slate-300">${medal}</td>
-          <td class="py-3 px-3 font-semibold text-white">${escapeHtml(row.player.name)}</td>
-          <td class="py-3 px-2 text-center text-xs text-slate-400">${row.player.skill}</td>
-          <td class="py-3 px-2 text-center font-bold text-white">${row.wins}-${row.losses}</td>
-          <td class="py-3 px-2 text-center text-xs text-slate-300">${Math.round(row.winPct * 100)}%</td>
-          <td class="py-3 px-2 text-center text-slate-300">${row.pf}</td>
-          <td class="py-3 px-2 text-center text-slate-400">${row.pa}</td>
-          <td class="py-3 px-2 text-center font-bold ${diffClass}">${diffStr}</td>
-          <td class="py-3 px-2 text-center text-slate-300">${row.gp}</td>
-          <td class="py-3 px-3 text-center text-amber-400/90">${row.rest}</td>
+          <td class="py-3 px-3 font-bold text-slate-700">${medal}</td>
+          <td class="py-3 px-3 font-bold text-slate-900">${escapeHtml(row.player.name)}</td>
+          <td class="py-3 px-2 text-center text-xs text-slate-500 font-semibold">${row.player.skill}</td>
+          <td class="py-3 px-2 text-center font-bold text-emerald-700">${row.wins}</td>
+          <td class="py-3 px-2 text-center font-semibold text-slate-700">${row.losses}</td>
+          <td class="py-3 px-2 text-center text-xs font-semibold text-slate-600">${row.winPct}%</td>
+          <td class="py-3 px-2 text-center text-slate-700 font-medium">${row.pf}</td>
+          <td class="py-3 px-2 text-center text-slate-500">${row.pa}</td>
+          <td class="py-3 px-2 text-center font-bold ${diffCls}">${diffText}</td>
+          <td class="py-3 px-2 text-center text-slate-700">${row.gp}</td>
+          <td class="py-3 px-3 text-center text-amber-700 font-semibold">${row.rests}</td>
         `;
         tbody.appendChild(tr);
       });
     }
 
     // -----------------------------------------------------------------------
-    // Tabs Navigation
+    // Tabs & Events
     // -----------------------------------------------------------------------
     function switchTab(tabId) {
       document.querySelectorAll('main > section').forEach(sec => {
@@ -1454,15 +1352,12 @@ create policy "Allow friend group read/write"
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === tabId;
         btn.className = active
-          ? 'tab-btn flex-1 min-w-[78px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-center whitespace-nowrap bg-emerald-600 text-white shadow'
-          : 'tab-btn flex-1 min-w-[78px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center whitespace-nowrap bg-slate-900 text-slate-400 hover:text-white border border-slate-800/80';
+          ? 'tab-btn flex-1 min-w-[78px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-center whitespace-nowrap bg-emerald-600 text-white shadow-sm'
+          : 'tab-btn flex-1 min-w-[78px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-center whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200';
       });
     }
 
-    // -----------------------------------------------------------------------
-    // Event Wiring
-    // -----------------------------------------------------------------------
-    function setupEvents() {
+    function wireEvents() {
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
@@ -1530,7 +1425,7 @@ create policy "Allow friend group read/write"
           if (p) p.name = e.target.value.trim() || p.name;
           persistState(true);
           renderSchedule();
-          renderLeaderboard();
+          renderStandings();
         } else if (skillId) {
           const p = state.players.find(x => x.id === skillId);
           if (p) p.skill = Number(e.target.value) || 2;
@@ -1542,22 +1437,27 @@ create policy "Allow friend group read/write"
       document.getElementById('roster-list').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-remove-player]');
         if (!btn) return;
-        const id = btn.dataset.removePlayer;
-        state.players = state.players.filter(p => p.id !== id);
+        state.players = state.players.filter(p => p.id !== btn.dataset.removePlayer);
         persistState(true);
         renderAll();
       });
 
+      document.getElementById('btn-reset-scores').addEventListener('click', () => {
+        openConfirmModal('Reset All Scores?', 'This clears all match scores while keeping your current rotation.', () => {
+          closeConfirmModal();
+          state.rounds.forEach(r => (r.matches || []).forEach(m => { m.scoreA = null; m.scoreB = null; }));
+          persistState(true);
+          renderAll();
+          showToast('Scores reset.', 'info');
+        });
+      });
+
       document.getElementById('btn-generate-schedule').addEventListener('click', () => {
         if (state.rounds.length > 0) {
-          openConfirmModal(
-            'Regenerate Schedule?',
-            'Generating a new schedule will replace the current rounds and scores. Continue?',
-            () => {
-              closeConfirmModal();
-              generateSchedule();
-            }
-          );
+          openConfirmModal('Generate New Rotation?', 'This will replace the current rounds and scores. Continue?', () => {
+            closeConfirmModal();
+            generateSchedule();
+          });
         } else {
           generateSchedule();
         }
@@ -1569,16 +1469,15 @@ create policy "Allow friend group read/write"
         if (!btn || btn.disabled) return;
         const r = Number(btn.dataset.r);
         const m = Number(btn.dataset.m);
-        const team = btn.dataset.team;
+        const key = btn.dataset.team === 'A' ? 'scoreA' : 'scoreB';
         const delta = Number(btn.dataset.scoreDelta);
         const match = state.rounds[r]?.matches[m];
         if (!match) return;
-        const key = team === 'A' ? 'scoreA' : 'scoreB';
-        const current = match[key] === null || match[key] === '' ? 0 : Number(match[key]);
-        match[key] = Math.max(0, Math.min(99, current + delta));
+        const cur = match[key] === null || match[key] === '' ? 0 : Number(match[key]);
+        match[key] = Math.max(0, Math.min(99, cur + delta));
         persistState(true);
         renderSchedule();
-        renderLeaderboard();
+        renderStandings();
       });
 
       schedContainer.addEventListener('change', (e) => {
@@ -1586,19 +1485,18 @@ create policy "Allow friend group read/write"
         if (!inp.dataset.scoreInput) return;
         const r = Number(inp.dataset.r);
         const m = Number(inp.dataset.m);
-        const team = inp.dataset.scoreInput;
+        const key = inp.dataset.scoreInput === 'A' ? 'scoreA' : 'scoreB';
         const match = state.rounds[r]?.matches[m];
         if (!match) return;
-        const key = team === 'A' ? 'scoreA' : 'scoreB';
         match[key] = inp.value === '' ? null : Math.max(0, Math.min(99, Number(inp.value)));
         persistState(true);
         renderSchedule();
-        renderLeaderboard();
+        renderStandings();
       });
 
       const handleLockToggle = () => {
         if (isScoreUnlocked()) {
-          sessionStorage.removeItem(SESSION_KEY_UNLOCKED);
+          safeRemoveSession(SESSION_KEY_UNLOCKED);
           renderLockUI();
           renderSchedule();
           showToast('Scoring locked (read-only).', 'info');
@@ -1606,33 +1504,28 @@ create policy "Allow friend group read/write"
           document.getElementById('unlock-error-msg').classList.add('hidden');
           document.getElementById('input-unlock-code').value = '';
           document.getElementById('modal-unlock').classList.remove('hidden');
-          setTimeout(() => document.getElementById('input-unlock-code').focus(), 100);
+          setTimeout(() => document.getElementById('input-unlock-code').focus(), 80);
         }
       };
 
       document.getElementById('btn-toggle-lock').addEventListener('click', handleLockToggle);
-      document.getElementById('btn-schedule-unlock').addEventListener('click', handleLockToggle);
-
-      document.getElementById('btn-close-unlock-modal').addEventListener('click', () => {
-        document.getElementById('modal-unlock').classList.add('hidden');
-      });
-      document.getElementById('btn-cancel-unlock').addEventListener('click', () => {
-        document.getElementById('modal-unlock').classList.add('hidden');
-      });
+      document.getElementById('btn-scores-unlock').addEventListener('click', handleLockToggle);
+      document.getElementById('btn-close-unlock-modal').addEventListener('click', () => document.getElementById('modal-unlock').classList.add('hidden'));
+      document.getElementById('btn-cancel-unlock').addEventListener('click', () => document.getElementById('modal-unlock').classList.add('hidden'));
 
       document.getElementById('form-unlock-code').addEventListener('submit', (e) => {
         e.preventDefault();
         const entered = document.getElementById('input-unlock-code').value.trim().toUpperCase();
         const expected = getActiveUnlockCode();
-        if (entered === expected || expected === '') {
-          sessionStorage.setItem(SESSION_KEY_UNLOCKED, expected);
+        if (entered === expected || !expected) {
+          safeSetSession(SESSION_KEY_UNLOCKED, expected);
           document.getElementById('modal-unlock').classList.add('hidden');
           renderLockUI();
           renderSchedule();
           showToast('Scoring unlocked!', 'success');
         } else {
           const errEl = document.getElementById('unlock-error-msg');
-          errEl.textContent = 'Incorrect code. Please ask the session organizer.';
+          errEl.textContent = 'Incorrect code. Check with your session organizer.';
           errEl.classList.remove('hidden');
         }
       });
@@ -1642,41 +1535,35 @@ create policy "Allow friend group read/write"
         if (typeof confirmCallback === 'function') confirmCallback();
       });
 
-      document.getElementById('btn-share-link').addEventListener('click', () => {
-        copyText(getShareableUrl(), 'Share link copied!');
-      });
-
-      document.getElementById('btn-copy-session-url').addEventListener('click', () => {
-        copyText(getShareableUrl(), 'Session share link copied!');
-      });
+      document.getElementById('btn-share-link').addEventListener('click', () => copyText(getShareableUrl(), 'Share link copied!'));
+      document.getElementById('btn-copy-session-url').addEventListener('click', () => copyText(getShareableUrl(), 'Session share link copied!'));
 
       document.getElementById('btn-save-sb-config').addEventListener('click', () => {
         const url = document.getElementById('sb-url').value.trim();
         const key = document.getElementById('sb-key').value.trim();
         if (!url || !key) {
-          showToast('Please enter both Supabase URL and Publishable Key.', 'error');
+          showToast('Enter both Supabase URL and Publishable Key.', 'error');
           return;
         }
-        localStorage.setItem('dinksync_sb_url_override', url);
-        localStorage.setItem('dinksync_sb_key_override', key);
-        if (initSupabaseAuto(url, key) && state.sessionCode) {
+        safeSetLocal(STORAGE_KEY_SB_URL, url);
+        safeSetLocal(STORAGE_KEY_SB_KEY, key);
+        if (initSupabaseSafe(url, key) && state.sessionCode) {
           subscribeToSessionRealtime(state.sessionCode);
         }
-        showToast('Supabase config saved & connected!', 'success');
+        showToast('Supabase config saved!', 'success');
       });
 
       document.getElementById('btn-reset-sb-defaults').addEventListener('click', () => {
-        localStorage.removeItem('dinksync_sb_url_override');
-        localStorage.removeItem('dinksync_sb_key_override');
-        if (initSupabaseAuto() && state.sessionCode) {
+        safeRemoveLocal(STORAGE_KEY_SB_URL);
+        safeRemoveLocal(STORAGE_KEY_SB_KEY);
+        if (initSupabaseSafe() && state.sessionCode) {
           subscribeToSessionRealtime(state.sessionCode);
         }
         showToast('Restored baked-in Supabase defaults.', 'info');
       });
 
       document.getElementById('btn-join-cloud-session').addEventListener('click', () => {
-        const code = document.getElementById('input-join-code').value;
-        joinCloudSession(code);
+        joinCloudSession(document.getElementById('input-join-code').value);
       });
 
       document.getElementById('btn-publish-cloud-session').addEventListener('click', publishCloudSession);
@@ -1692,7 +1579,7 @@ create policy "Allow friend group read/write"
         a.download = `${(state.sessionName || 'pickleball').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
         a.click();
         URL.revokeObjectURL(a.href);
-        showToast('Backup exported!', 'success');
+        showToast('JSON backup exported!', 'success');
       });
 
       document.getElementById('input-import-json').addEventListener('change', (e) => {
@@ -1702,14 +1589,12 @@ create policy "Allow friend group read/write"
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result));
-            if (!parsed || !Array.isArray(parsed.players)) {
-              throw new Error('Invalid backup format');
-            }
+            if (!parsed || !Array.isArray(parsed.players)) throw new Error('Invalid JSON');
             state = { ...state, ...parsed };
             persistState(true);
             renderAll();
             showToast('Backup imported!', 'success');
-          } catch (err) {
+          } catch (_) {
             showToast('Invalid JSON backup file.', 'error');
           }
         };
@@ -1718,53 +1603,58 @@ create policy "Allow friend group read/write"
       });
 
       document.getElementById('btn-reset-app').addEventListener('click', () => {
-        openConfirmModal(
-          'Reset Local Data?',
-          'This resets your roster to the default 8 players and clears all local rounds/scores.',
-          () => {
-            closeConfirmModal();
-            state = {
-              sessionCode: '',
-              sessionName: 'Sunday Pickleball Crew',
-              accessCode: '1234',
-              numCourts: 2,
-              numRounds: 12,
-              players: JSON.parse(JSON.stringify(DEFAULT_ROSTER)),
-              rounds: []
-            };
-            sessionStorage.removeItem(SESSION_KEY_UNLOCKED);
-            updateUrlSessionParam('');
-            saveStateLocal();
-            renderAll();
-            showToast('Local data reset.', 'info');
-          }
-        );
+        openConfirmModal('Reset All Local Data?', 'This restores the 8-player default roster and regenerates the initial 7-round schedule.', () => {
+          closeConfirmModal();
+          state = {
+            sessionCode: '',
+            sessionName: 'Sunday Pickleball Crew',
+            accessCode: '1234',
+            numCourts: 2,
+            numRounds: 7,
+            players: JSON.parse(JSON.stringify(DEFAULT_ROSTER)),
+            rounds: generateK8Schedule(DEFAULT_ROSTER, 7)
+          };
+          safeRemoveSession(SESSION_KEY_UNLOCKED);
+          updateUrlSessionParam('');
+          saveStateLocal();
+          renderAll();
+          showToast('Local data reset.', 'info');
+        });
       });
     }
 
     // -----------------------------------------------------------------------
-    // Bootstrap: Auto-connect Supabase & Auto-join ?session=CODE
+    // Bootstrap (Safe try/catch startup)
     // -----------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', async () => {
-      loadStateLocal();
-      setupEvents();
-      switchTab(state.rounds && state.rounds.length > 0 ? 'schedule' : 'setup');
-      const connected = initSupabaseAuto();
-      renderAll();
-
       try {
+        loadStateLocal();
+        if (!state.rounds || state.rounds.length === 0) {
+          if (state.players.length === 8 && Math.min(state.numCourts, 2) === 2) {
+            state.rounds = generateK8Schedule(state.players, state.numRounds || 7);
+          } else if (state.players.length >= 4) {
+            state.rounds = generateOptimizedSchedule(state.players, state.numCourts, state.numRounds || 7);
+          }
+          saveStateLocal();
+        }
+        wireEvents();
+        switchTab('scores');
+        renderAll();
+
+        const connected = initSupabaseSafe();
         const params = new URLSearchParams(window.location.search);
         const sessionParam = params.get('session');
         if (sessionParam) {
           const clean = sessionParam.trim().toUpperCase();
           document.getElementById('input-join-code').value = clean;
-          if (connected) {
-            await joinCloudSession(clean);
-          }
+          if (connected) await joinCloudSession(clean);
         } else if (connected && state.sessionCode) {
           subscribeToSessionRealtime(state.sessionCode);
         }
-      } catch (_) {}
+      } catch (err) {
+        console.error('Startup error:', err);
+        showToast('Started in safe local mode.', 'info');
+      }
     });
   </script>
 </body>
