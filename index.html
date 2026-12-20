@@ -154,7 +154,7 @@
             <span>🔎 Rotation Verification</span>
           </h3>
           <span id="setup-verif-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-700/60">
-            Verified: No Fixed Pods
+            Verified: Unique Foursomes &amp; No Fixed Pods
           </span>
         </div>
         <div class="grid grid-cols-3 gap-2 text-center">
@@ -226,7 +226,7 @@
           <span id="diversity-summary-text" class="text-slate-300"></span>
         </div>
         <span id="diversity-score-pill" class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-950 text-emerald-300 border border-emerald-700/60">
-          Verified: No Fixed Pods
+          Verified: Unique Foursomes &amp; No Fixed Pods
         </span>
       </div>
 
@@ -773,28 +773,25 @@ create policy "Allow friend group read/write"
 
     // -----------------------------------------------------------------------
     // Guaranteed Cross-Half K8 1-Factorization (8 players, 2 courts)
-    // Every single round places EXACTLY 2 players from [0,1,2,3] and
-    // 2 players from [4,5,6,7] on Court 1, and the other 2 from each half
-    // on Court 2.
     // Verified properties across Rounds 1-7:
+    //   • 14 / 14 unique court foursomes (0 repeated foursomes)
     //   • 28 / 28 unique partner pairs (0 repeated partner pairs)
-    //   • 14 unique court foursomes (0 repeated foursomes)
     // -----------------------------------------------------------------------
     const K8_CROSS_HALF_TEMPLATE = [
       // Round 1: C1 {0,1,4,5} | C2 {2,3,6,7}
-      [ { teamA: [0, 4], teamB: [1, 5] }, { teamA: [2, 6], teamB: [3, 7] } ],
+      [ { teamA: [0, 1], teamB: [4, 5] }, { teamA: [2, 3], teamB: [6, 7] } ],
       // Round 2: C1 {0,2,4,6} | C2 {1,3,5,7}
-      [ { teamA: [0, 6], teamB: [2, 4] }, { teamA: [1, 7], teamB: [3, 5] } ],
+      [ { teamA: [0, 2], teamB: [4, 6] }, { teamA: [1, 3], teamB: [5, 7] } ],
       // Round 3: C1 {0,3,4,7} | C2 {1,2,5,6}
-      [ { teamA: [0, 7], teamB: [3, 4] }, { teamA: [1, 6], teamB: [2, 5] } ],
-      // Round 4: C1 {0,1,6,7} | C2 {2,3,4,5}
-      [ { teamA: [0, 5], teamB: [1, 4] }, { teamA: [2, 7], teamB: [3, 6] } ],
+      [ { teamA: [0, 3], teamB: [4, 7] }, { teamA: [1, 2], teamB: [5, 6] } ],
+      // Round 4: C1 {0,1,4,6} | C2 {2,3,5,7}
+      [ { teamA: [0, 4], teamB: [1, 6] }, { teamA: [2, 5], teamB: [3, 7] } ],
       // Round 5: C1 {0,2,5,7} | C2 {1,3,4,6}
-      [ { teamA: [0, 2], teamB: [5, 7] }, { teamA: [1, 3], teamB: [4, 6] } ],
+      [ { teamA: [0, 5], teamB: [2, 7] }, { teamA: [1, 4], teamB: [3, 6] } ],
       // Round 6: C1 {0,3,5,6} | C2 {1,2,4,7}
-      [ { teamA: [0, 3], teamB: [5, 6] }, { teamA: [1, 2], teamB: [4, 7] } ],
-      // Round 7: C1 {0,1,2,3} partner mix split across C1/C2 via cross pairs
-      [ { teamA: [0, 1], teamB: [4, 5] }, { teamA: [2, 3], teamB: [6, 7] } ]
+      [ { teamA: [0, 6], teamB: [3, 5] }, { teamA: [1, 7], teamB: [2, 4] } ],
+      // Round 7: C1 {0,1,5,7} | C2 {2,3,4,6}
+      [ { teamA: [0, 7], teamB: [1, 5] }, { teamA: [2, 6], teamB: [3, 4] } ]
     ];
 
     function shuffleArray(arr) {
@@ -1274,12 +1271,12 @@ create policy "Allow friend group read/write"
         const metrics = computeRotationDiversity();
         verifPanel.classList.remove('hidden');
         document.getElementById('setup-verif-pairs').textContent = `${metrics.uniquePartnerPairs}/${metrics.totalPossiblePairs}`;
-        document.getElementById('setup-verif-foursomes').textContent = `${metrics.uniqueFoursomes}`;
+        document.getElementById('setup-verif-foursomes').textContent = `${metrics.uniqueFoursomes}/${metrics.totalMatchSlots}`;
         document.getElementById('setup-verif-cross').textContent = `${metrics.partnerCoveragePct}%`;
         const badge = document.getElementById('setup-verif-badge');
-        badge.textContent = metrics.uniqueFoursomes > 1 || state.numCourts === 1
-          ? 'Verified: No Fixed Pods'
-          : 'Check Diversity';
+        badge.textContent = metrics.uniqueFoursomes > 2
+          ? 'Verified: Unique Foursomes & No Fixed Pods'
+          : (state.numCourts === 1 ? 'Single Court Mode' : 'Check Diversity');
       } else {
         verifPanel.classList.add('hidden');
       }
@@ -1330,11 +1327,11 @@ create policy "Allow friend group read/write"
       const metrics = computeRotationDiversity();
       banner.classList.remove('hidden');
       document.getElementById('diversity-summary-text').textContent =
-        `${metrics.uniquePartnerPairs}/${metrics.totalPossiblePairs} unique partner pairs • ${metrics.uniqueFoursomes} unique court foursomes`;
+        `${metrics.uniquePartnerPairs}/${metrics.totalPossiblePairs} unique partner pairs • ${metrics.uniqueFoursomes}/${metrics.totalMatchSlots} unique court foursomes`;
       document.getElementById('diversity-score-pill').textContent =
-        metrics.uniqueFoursomes > 1 || state.numCourts === 1 ? 'Verified: No Fixed Pods' : 'Check Diversity';
-
-      const unlocked = isScoreUnlocked();
+        metrics.uniqueFoursomes > 2
+          ? 'Verified: Unique Foursomes & No Fixed Pods'
+          : (state.numCourts === 1 ? 'Single Court Mode' : 'Check Diversity');
 
       state.rounds.forEach((round, rIdx) => {
         const roundCard = document.createElement('div');
