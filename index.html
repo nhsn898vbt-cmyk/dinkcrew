@@ -49,7 +49,7 @@
         <!-- Pickleball Icon SVG -->
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-900/40">
           <svg class="w-5 h-5 text-yellow-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2Zm-3 5a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 9 7Zm6 0a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 15 7Zm-3 3a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 12 10Zm-4.5 3A1.5 1.5 0 1 1 6 14.5 1.5 1.5 0 0 1 7.5 13Zm9 0a1.5 1.5 0 1 1-1.5 1.5 1.5 1.5 0 0 1 1.5-1.5Zm-6 2.5a1.5 1.5 0 1 1-1.5 1.5 1.5 1.5 0 0 1 1.5-1.5Zm3 0a1.5 1.5 0 1 1-1.5 1.5 1.5 1.5 0 0 1 1.5-1.5Z"/>
+            <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2Zm-3 5a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 9 7Zm6 0a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 15 7Zm-3 3a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 12 10Zm-4.5 3A1.5 1.5 0 1 1 6 14.5 1.5 1.5 0 0 1 7.5 13Zm9 0a1.5 1.5 0 1 1-1.5 1.5 1.5 1.5 0 0 1 1.5-1.5Zm-6 2.5a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 10.5 15.5Zm3 0a1.5 1.5 0 1 1-1.5 1.5 1.5 1.5 0 0 1 1.5-1.5Z"/>
           </svg>
         </div>
         <div class="min-w-0">
@@ -109,6 +109,15 @@
             🔓 Unlock Scoring
           </button>
         </div>
+      </div>
+
+      <!-- Rotation Diversity Indicator Banner -->
+      <div id="rotation-diversity-banner" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-bold text-emerald-400">🔀 Rotation Diversity</span>
+          <span id="diversity-summary-text" class="text-slate-300"></span>
+        </div>
+        <span id="diversity-score-pill" class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-950 text-emerald-300 border border-emerald-700/60"></span>
       </div>
 
       <div id="schedule-container" class="space-y-4">
@@ -193,7 +202,10 @@
         </div>
 
         <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
-          <div id="capacity-summary" class="text-xs text-slate-400"></div>
+          <div class="space-y-0.5">
+            <div id="capacity-summary" class="text-xs text-slate-400"></div>
+            <div id="setup-diversity-hint" class="text-[11px] text-emerald-400/90"></div>
+          </div>
           <button id="btn-generate-schedule" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-900/40 transition active:scale-95">
             ⚡ Generate Schedule
           </button>
@@ -499,6 +511,16 @@ create policy "Allow friend group read/write"
       return [a, b].sort().join('|');
     }
 
+    function foursomeKey(ids) {
+      return [...ids].sort().join(',');
+    }
+
+    function matchupKey(teamA, teamB) {
+      const kA = [...teamA].sort().join(',');
+      const kB = [...teamB].sort().join(',');
+      return [kA, kB].sort().join(' vs ');
+    }
+
     function getShareableUrl() {
       const url = new URL(window.location.href);
       if (state.sessionCode) url.searchParams.set('session', state.sessionCode);
@@ -538,9 +560,7 @@ create policy "Allow friend group read/write"
       const preview = document.getElementById('share-url-preview');
 
       label.textContent = text;
-      if (cloudBadge) {
-        cloudBadge.textContent = text;
-      }
+      if (cloudBadge) cloudBadge.textContent = text;
 
       if (mode === 'live') {
         dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
@@ -575,10 +595,7 @@ create policy "Allow friend group read/write"
       } catch (e) {
         console.warn('Could not read saved Supabase config', e);
       }
-      return {
-        url: DEFAULT_SUPABASE_URL,
-        key: DEFAULT_SUPABASE_KEY
-      };
+      return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
     }
 
     function initSupabaseAuto() {
@@ -741,8 +758,196 @@ create policy "Allow friend group read/write"
     }
 
     // -----------------------------------------------------------------------
-    // Smart Doubles Rotation Generator Algorithm
+    // Anti-Pod Multi-Round Doubles Rotation Generator
+    // Tracks teammate pairs, opponent pairs, exact court foursomes, and
+    // exact matchups with exponential/recent-round recency penalties, plus
+    // multi-pass beam/candidate optimization across rounds.
     // -----------------------------------------------------------------------
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildRoundCandidates(activePlayers, activeCourts, history, roundNum, candidateCount) {
+      const candidates = [];
+      const seenSignatures = new Set();
+
+      // Precompute all 3 possible doubles splits for a 4-player court
+      const makeSplits = (q) => [
+        { a: [q[0], q[1]], b: [q[2], q[3]] },
+        { a: [q[0], q[2]], b: [q[1], q[3]] },
+        { a: [q[0], q[3]], b: [q[1], q[2]] }
+      ];
+
+      for (let attempt = 0; attempt < candidateCount; attempt++) {
+        // Mix deterministic-ish rotated order with randomized shuffles so divisible-by-4 groups break pods
+        let pool;
+        if (attempt % 4 === 0) {
+          const shift = (roundNum + Math.floor(attempt / 4)) % Math.max(1, activePlayers.length);
+          pool = [...activePlayers.slice(shift), ...activePlayers.slice(0, shift)];
+        } else {
+          pool = shuffleArray(activePlayers);
+        }
+
+        const courtMatches = [];
+        let cost = 0;
+
+        for (let c = 0; c < activeCourts; c++) {
+          const quad = pool.slice(c * 4, c * 4 + 4);
+          const fKey = foursomeKey(quad.map(p => p.id));
+
+          // Penalize repeating exact same 4-player court pod (strongly if recent)
+          const fHistory = history.foursomeRounds[fKey] || [];
+          let fPenalty = 0;
+          for (const prevRound of fHistory) {
+            const age = Math.max(1, roundNum - prevRound);
+            fPenalty += 45 / age;
+          }
+          cost += fPenalty;
+
+          const splits = makeSplits(quad);
+          let bestSplit = splits[0];
+          let bestSplitCost = Infinity;
+
+          for (const s of splits) {
+            const idsA = s.a.map(p => p.id);
+            const idsB = s.b.map(p => p.id);
+            const skillA = s.a[0].skill + s.a[1].skill;
+            const skillB = s.b[0].skill + s.b[1].skill;
+            const skillDiff = Math.abs(skillA - skillB);
+
+            const pkA = pairKey(idsA[0], idsA[1]);
+            const pkB = pairKey(idsB[0], idsB[1]);
+
+            // Teammate recency penalty (exponential decay over recent rounds + total count)
+            const calcPairPenalty = (key, weight) => {
+              const rounds = history.partnerRounds[key] || [];
+              let pCost = rounds.length * weight * 0.45;
+              for (const prevR of rounds) {
+                const age = Math.max(1, roundNum - prevR);
+                pCost += (weight * 2.2) / Math.pow(age, 1.35);
+              }
+              return pCost;
+            };
+
+            const partnerCost = calcPairPenalty(pkA, 22) + calcPairPenalty(pkB, 22);
+
+            // Opponent recency penalty
+            const oppKeys = [
+              pairKey(idsA[0], idsB[0]),
+              pairKey(idsA[0], idsB[1]),
+              pairKey(idsA[1], idsB[0]),
+              pairKey(idsA[1], idsB[1])
+            ];
+            let oppCost = 0;
+            for (const ok of oppKeys) {
+              const rounds = history.opponentRounds[ok] || [];
+              oppCost += rounds.length * 1.4;
+              for (const prevR of rounds) {
+                const age = Math.max(1, roundNum - prevR);
+                oppCost += 5.5 / age;
+              }
+            }
+
+            // Exact A-vs-B matchup repetition penalty
+            const mKey = matchupKey(idsA, idsB);
+            const mRounds = history.matchupRounds[mKey] || [];
+            let matchCost = mRounds.length * 4;
+            for (const prevR of mRounds) {
+              const age = Math.max(1, roundNum - prevR);
+              matchCost += 14 / age;
+            }
+
+            // Tiny tie-breaker jitter so tied candidates still rotate
+            const jitter = Math.random() * 0.35;
+            const splitCost = (skillDiff * 5.5) + partnerCost + oppCost + matchCost + jitter;
+
+            if (splitCost < bestSplitCost) {
+              bestSplitCost = splitCost;
+              bestSplit = s;
+            }
+          }
+
+          cost += bestSplitCost;
+          courtMatches.push({
+            id: uid('m'),
+            court: c + 1,
+            teamA: [bestSplit.a[0].id, bestSplit.a[1].id],
+            teamB: [bestSplit.b[0].id, bestSplit.b[1].id],
+            scoreA: null,
+            scoreB: null
+          });
+        }
+
+        const sig = courtMatches
+          .map(m => matchupKey(m.teamA, m.teamB))
+          .sort()
+          .join(' || ');
+
+        if (!seenSignatures.has(sig)) {
+          seenSignatures.add(sig);
+          candidates.push({ matches: courtMatches, cost, sig });
+        }
+      }
+
+      candidates.sort((a, b) => a.cost - b.cost);
+      return candidates;
+    }
+
+    function applyRoundToHistory(roundNum, matches, restingIds, counters) {
+      matches.forEach(m => {
+        const allIds = [...m.teamA, ...m.teamB];
+        const fKey = foursomeKey(allIds);
+        counters.foursomeRounds[fKey] = counters.foursomeRounds[fKey] || [];
+        counters.foursomeRounds[fKey].push(roundNum);
+
+        const pkA = pairKey(m.teamA[0], m.teamA[1]);
+        const pkB = pairKey(m.teamB[0], m.teamB[1]);
+        counters.partnerRounds[pkA] = counters.partnerRounds[pkA] || [];
+        counters.partnerRounds[pkA].push(roundNum);
+        counters.partnerRounds[pkB] = counters.partnerRounds[pkB] || [];
+        counters.partnerRounds[pkB].push(roundNum);
+
+        m.teamA.forEach(aId => {
+          m.teamB.forEach(bId => {
+            const ok = pairKey(aId, bId);
+            counters.opponentRounds[ok] = counters.opponentRounds[ok] || [];
+            counters.opponentRounds[ok].push(roundNum);
+          });
+        });
+
+        const mKey = matchupKey(m.teamA, m.teamB);
+        counters.matchupRounds[mKey] = counters.matchupRounds[mKey] || [];
+        counters.matchupRounds[mKey].push(roundNum);
+
+        allIds.forEach(id => {
+          counters.gamesPlayed[id] += 1;
+          counters.consecutiveRests[id] = 0;
+        });
+      });
+
+      restingIds.forEach(id => {
+        counters.restCount[id] += 1;
+        counters.consecutiveRests[id] += 1;
+      });
+    }
+
+    function cloneCounters(c) {
+      return {
+        gamesPlayed: { ...c.gamesPlayed },
+        restCount: { ...c.restCount },
+        consecutiveRests: { ...c.consecutiveRests },
+        partnerRounds: JSON.parse(JSON.stringify(c.partnerRounds)),
+        opponentRounds: JSON.parse(JSON.stringify(c.opponentRounds)),
+        foursomeRounds: JSON.parse(JSON.stringify(c.foursomeRounds)),
+        matchupRounds: JSON.parse(JSON.stringify(c.matchupRounds))
+      };
+    }
+
     function generateSchedule() {
       const players = state.players;
       const numPlayers = players.length;
@@ -757,137 +962,122 @@ create policy "Allow friend group read/write"
         showToast(`Using ${activeCourts} court(s) for ${numPlayers} players.`, 'info');
       }
 
-      const gamesPlayed = {};
-      const restCount = {};
-      const consecutiveRests = {};
-      const partnerCount = {};
-      const opponentCount = {};
-
+      const baseCounters = {
+        gamesPlayed: {},
+        restCount: {},
+        consecutiveRests: {},
+        partnerRounds: {},
+        opponentRounds: {},
+        foursomeRounds: {},
+        matchupRounds: {}
+      };
       players.forEach(p => {
-        gamesPlayed[p.id] = 0;
-        restCount[p.id] = 0;
-        consecutiveRests[p.id] = 0;
+        baseCounters.gamesPlayed[p.id] = 0;
+        baseCounters.restCount[p.id] = 0;
+        baseCounters.consecutiveRests[p.id] = 0;
       });
 
-      const rounds = [];
+      // Beam search across rounds (beam width 4) to prevent pod lock-in on divisible-by-4 rosters
+      const BEAM_WIDTH = 4;
+      const CANDIDATES_PER_ROUND = numPlayers <= 8 ? 140 : 220;
+
+      let beam = [{ rounds: [], counters: baseCounters, totalCost: 0 }];
 
       for (let r = 1; r <= state.numRounds; r++) {
-        const numActive = activeCourts * 4;
+        const nextBeam = [];
 
-        const sortedForPlay = [...players].sort((a, b) => {
-          if (consecutiveRests[b.id] !== consecutiveRests[a.id]) {
-            return consecutiveRests[b.id] - consecutiveRests[a.id];
-          }
-          if (gamesPlayed[a.id] !== gamesPlayed[b.id]) {
-            return gamesPlayed[a.id] - gamesPlayed[b.id];
-          }
-          return Math.random() - 0.5;
-        });
+        for (const node of beam) {
+          const c = node.counters;
+          const numActive = activeCourts * 4;
 
-        const activePlayers = sortedForPlay.slice(0, numActive);
-        const restingPlayers = sortedForPlay.slice(numActive);
-
-        let bestGrouping = null;
-        let bestCost = Infinity;
-
-        const TRIALS = 150;
-        for (let t = 0; t < TRIALS; t++) {
-          const pool = [...activePlayers].sort(() => Math.random() - 0.5);
-          const candidateMatches = [];
-          let totalCost = 0;
-
-          for (let c = 0; c < activeCourts; c++) {
-            const p0 = pool[c * 4];
-            const p1 = pool[c * 4 + 1];
-            const p2 = pool[c * 4 + 2];
-            const p3 = pool[c * 4 + 3];
-
-            const splits = [
-              { a: [p0, p1], b: [p2, p3] },
-              { a: [p0, p2], b: [p1, p3] },
-              { a: [p0, p3], b: [p1, p2] }
-            ];
-
-            let bestSplit = splits[0];
-            let bestSplitCost = Infinity;
-
-            for (const s of splits) {
-              const skillA = s.a[0].skill + s.a[1].skill;
-              const skillB = s.b[0].skill + s.b[1].skill;
-              const skillDiff = Math.abs(skillA - skillB);
-
-              const pkA = pairKey(s.a[0].id, s.a[1].id);
-              const pkB = pairKey(s.b[0].id, s.b[1].id);
-              const partnerRepeat = (partnerCount[pkA] || 0) + (partnerCount[pkB] || 0);
-
-              const oppKeys = [
-                pairKey(s.a[0].id, s.b[0].id),
-                pairKey(s.a[0].id, s.b[1].id),
-                pairKey(s.a[1].id, s.b[0].id),
-                pairKey(s.a[1].id, s.b[1].id)
-              ];
-              const oppRepeat = oppKeys.reduce((acc, k) => acc + (opponentCount[k] || 0), 0);
-
-              const cost = (skillDiff * 10) + (partnerRepeat * 8) + (oppRepeat * 2.5);
-              if (cost < bestSplitCost) {
-                bestSplitCost = cost;
-                bestSplit = s;
-              }
+          const sortedForPlay = [...players].sort((a, b) => {
+            if (c.consecutiveRests[b.id] !== c.consecutiveRests[a.id]) {
+              return c.consecutiveRests[b.id] - c.consecutiveRests[a.id];
             }
+            if (c.gamesPlayed[a.id] !== c.gamesPlayed[b.id]) {
+              return c.gamesPlayed[a.id] - c.gamesPlayed[b.id];
+            }
+            // Small round-based tie-breaker so resting pods rotate smoothly
+            const hashA = (a.id.charCodeAt(a.id.length - 1) + r * 3) % 7;
+            const hashB = (b.id.charCodeAt(b.id.length - 1) + r * 3) % 7;
+            return hashA - hashB;
+          });
 
-            totalCost += bestSplitCost;
-            candidateMatches.push({
-              id: uid('m'),
-              court: c + 1,
-              teamA: [bestSplit.a[0].id, bestSplit.a[1].id],
-              teamB: [bestSplit.b[0].id, bestSplit.b[1].id],
-              scoreA: null,
-              scoreB: null
+          const activePlayers = sortedForPlay.slice(0, numActive);
+          const restingPlayers = sortedForPlay.slice(numActive);
+          const restingIds = restingPlayers.map(p => p.id);
+
+          const candidates = buildRoundCandidates(
+            activePlayers,
+            activeCourts,
+            c,
+            r,
+            CANDIDATES_PER_ROUND
+          );
+
+          const topK = candidates.slice(0, 3);
+          for (const cand of topK) {
+            const nextCounters = cloneCounters(c);
+            const matchesCopy = cand.matches.map(m => ({ ...m, id: uid('m') }));
+            applyRoundToHistory(r, matchesCopy, restingIds, nextCounters);
+
+            // Penalty for uneven games played or consecutive rests
+            const gpVals = Object.values(nextCounters.gamesPlayed);
+            const gpSpread = Math.max(...gpVals) - Math.min(...gpVals);
+            const restPenalty = gpSpread * 35;
+
+            nextBeam.push({
+              rounds: [
+                ...node.rounds,
+                { roundNumber: r, matches: matchesCopy, resting: restingIds }
+              ],
+              counters: nextCounters,
+              totalCost: node.totalCost + cand.cost + restPenalty
             });
-          }
-
-          if (totalCost < bestCost) {
-            bestCost = totalCost;
-            bestGrouping = candidateMatches;
           }
         }
 
-        bestGrouping.forEach(m => {
-          const pkA = pairKey(m.teamA[0], m.teamA[1]);
-          const pkB = pairKey(m.teamB[0], m.teamB[1]);
-          partnerCount[pkA] = (partnerCount[pkA] || 0) + 1;
-          partnerCount[pkB] = (partnerCount[pkB] || 0) + 1;
-
-          m.teamA.forEach(aId => {
-            m.teamB.forEach(bId => {
-              const ok = pairKey(aId, bId);
-              opponentCount[ok] = (opponentCount[ok] || 0) + 1;
-            });
-          });
-
-          [...m.teamA, ...m.teamB].forEach(id => {
-            gamesPlayed[id] += 1;
-            consecutiveRests[id] = 0;
-          });
-        });
-
-        restingPlayers.forEach(p => {
-          restCount[p.id] += 1;
-          consecutiveRests[p.id] += 1;
-        });
-
-        rounds.push({
-          roundNumber: r,
-          matches: bestGrouping,
-          resting: restingPlayers.map(p => p.id)
-        });
+        nextBeam.sort((a, b) => a.totalCost - b.totalCost);
+        beam = nextBeam.slice(0, BEAM_WIDTH);
       }
 
-      state.rounds = rounds;
+      const best = beam[0];
+      state.rounds = best ? best.rounds : [];
       persistState(true);
       renderAll();
-      showToast(`Generated ${rounds.length} balanced rounds!`, 'success');
+
+      const metrics = computeRotationDiversity();
+      showToast(`Generated ${state.rounds.length} rounds (${metrics.uniquePartnerPairs}/${metrics.totalPossiblePairs} partner pairs)!`, 'success');
       switchTab('schedule');
+    }
+
+    function computeRotationDiversity() {
+      const n = state.players.length;
+      const totalPossiblePairs = n > 1 ? (n * (n - 1)) / 2 : 0;
+      const uniquePartners = new Set();
+      const uniqueFoursomes = new Set();
+      let totalMatchSlots = 0;
+
+      (state.rounds || []).forEach(round => {
+        (round.matches || []).forEach(m => {
+          totalMatchSlots += 1;
+          uniquePartners.add(pairKey(m.teamA[0], m.teamA[1]));
+          uniquePartners.add(pairKey(m.teamB[0], m.teamB[1]));
+          uniqueFoursomes.add(foursomeKey([...m.teamA, ...m.teamB]));
+        });
+      });
+
+      const partnerCoveragePct = totalPossiblePairs > 0
+        ? Math.round((uniquePartners.size / totalPossiblePairs) * 100)
+        : 0;
+
+      return {
+        uniquePartnerPairs: uniquePartners.size,
+        totalPossiblePairs,
+        partnerCoveragePct,
+        uniqueFoursomes: uniqueFoursomes.size,
+        totalMatchSlots
+      };
     }
 
     // -----------------------------------------------------------------------
@@ -1002,10 +1192,17 @@ create policy "Allow friend group read/write"
       const maxActiveCourts = Math.min(state.numCourts, Math.floor(state.players.length / 4));
       const restingPerRound = Math.max(0, state.players.length - (maxActiveCourts * 4));
       const capEl = document.getElementById('capacity-summary');
+      const divHint = document.getElementById('setup-diversity-hint');
+
       if (state.players.length < 4) {
         capEl.innerHTML = `<span class="text-amber-400">Add at least ${4 - state.players.length} more player(s) to start.</span>`;
+        divHint.textContent = '';
       } else {
         capEl.textContent = `${maxActiveCourts} active court(s) / round • ${restingPerRound} player(s) resting per round`;
+        const divisibleBy4 = state.players.length % 4 === 0;
+        divHint.textContent = divisibleBy4
+          ? 'Anti-pod beam search active: rotates partners & court foursomes across rounds.'
+          : 'Balanced rest & skill rotation active.';
       }
 
       const listEl = document.getElementById('roster-list');
@@ -1035,9 +1232,11 @@ create policy "Allow friend group read/write"
     function renderSchedule() {
       document.getElementById('schedule-session-title').textContent = state.sessionName || 'Pickleball Session';
       const container = document.getElementById('schedule-container');
+      const banner = document.getElementById('rotation-diversity-banner');
       container.innerHTML = '';
 
       if (!state.rounds || state.rounds.length === 0) {
+        banner.classList.add('hidden');
         container.innerHTML = `
           <div class="bg-slate-900 border border-dashed border-slate-700 rounded-2xl p-8 text-center space-y-3">
             <div class="text-3xl">🏓</div>
@@ -1048,6 +1247,12 @@ create policy "Allow friend group read/write"
         `;
         return;
       }
+
+      const metrics = computeRotationDiversity();
+      banner.classList.remove('hidden');
+      document.getElementById('diversity-summary-text').textContent =
+        `${metrics.uniquePartnerPairs}/${metrics.totalPossiblePairs} partner pairs • ${metrics.uniqueFoursomes} court foursomes`;
+      document.getElementById('diversity-score-pill').textContent = `${metrics.partnerCoveragePct}% mix`;
 
       const unlocked = isScoreUnlocked();
 
